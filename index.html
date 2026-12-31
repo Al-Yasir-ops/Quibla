@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7e6ee">
+<title>Al-Yasir Qibla Compass</title>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--fg:#132238;--hi:#d7e6ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1828;--fg:#e8eef5;--hi:#1d3150}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:420px;margin:auto}
+h1{font-weight:500}
+svg{width:100%;max-width:340px}
+button,select{font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid #d4af37;background:var(--bg);color:var(--fg)}
+#msg{font-size:1.3rem;min-height:3.6em}
+</style>
+<main>
+<h1>Qibla Compass</h1>
+<p id="info"></p>
+<svg viewBox="0 0 200 200" role="img" aria-label="Compass">
+<g id="dial">
+<circle id="face" cx="100" cy="100" r="88" fill="var(--hi)" stroke="#d4af37" stroke-width="4"/>
+<circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 12.96" opacity=".5"/>
+<g fill="currentColor" text-anchor="middle" font-size="16"><text x="100" y="36">N</text><text x="170" y="106">E</text><text x="100" y="175">S</text><text x="30" y="106">W</text></g>
+<g id="needle"><path d="M100 56L111 110L100 102L89 110Z" fill="#0b7a4b"/><text x="100" y="53" text-anchor="middle" font-size="20">🕋</text></g>
+</g>
+<path d="M100 11L92 0h16z" fill="currentColor"/>
+</svg>
+<p id="msg" aria-live="polite">Tap Start and hold your phone flat.</p>
+<button id="start">Start compass</button>
+<button id="gps">Use my location</button>
+<select id="city" aria-label="City"></select>
+<p>Keep away from magnets and metal. If the reading seems off, move your phone in a figure of eight.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),R=Math.PI/180,fix=a=>((a%360)+360)%360;
+const cities={London:[51.507,-.128],Birmingham:[52.486,-1.89],Manchester:[53.481,-2.242],Bradford:[53.796,-1.759],Leeds:[53.801,-1.549],Leicester:[52.637,-1.135],Sheffield:[53.381,-1.47],Liverpool:[53.408,-2.992],Bristol:[51.455,-2.588],Nottingham:[52.954,-1.158],Cardiff:[51.482,-3.179],Glasgow:[55.864,-4.252],Edinburgh:[55.953,-3.188],Belfast:[54.597,-5.93]};
+let qibla=0,head=null,aligned=false,on=false,timer;
+function place(lat,lng,name){
+ const p=lat*R,k=21.4225*R,d=(39.8262-lng)*R;
+ qibla=fix(Math.atan2(Math.sin(d),Math.cos(p)*Math.tan(k)-Math.sin(p)*Math.cos(d))/R);
+ $("info").textContent=name+": Qibla is "+Math.round(qibla)+"° from north";
+ $("needle").setAttribute("transform",`rotate(${qibla} 100 100)`);
+}
+function turn(e){
+ let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;
+ if(h==null)return;
+ clearTimeout(timer);
+ h=fix(h+((screen.orientation&&screen.orientation.angle)||0));
+ head=head==null?h:fix(head+(fix(h-head+180)-180)*.25);
+ $("dial").setAttribute("transform",`rotate(${-head} 100 100)`);
+ const off=fix(qibla-head+180)-180,ok=Math.abs(off)<4;
+ $("msg").textContent="Heading "+Math.round(head)%360+"°. "+(ok?"✓ You are facing the Qibla":"Turn "+Math.round(Math.abs(off))+"° "+(off>0?"right":"left"));
+ $("face").setAttribute("fill",ok?"#2fa866":"var(--hi)");
+ if(ok&&!aligned&&navigator.vibrate)navigator.vibrate(150);
+ aligned=ok;
+}
+$("start").onclick=async()=>{
+ try{
+  if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!="granted")throw 0;
+  if(!on){on=true;addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn)}
+  if(head==null){$("msg").textContent="Starting compass…";clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="No compass signal. Your phone or browser may not have a compass sensor.",3000)}
+ }catch(e){$("msg").textContent="Compass access was not allowed or is not available."}
+};
+$("gps").onclick=()=>{
+ $("info").textContent="Finding your location…";
+ navigator.geolocation.getCurrentPosition(p=>place(p.coords.latitude,p.coords.longitude,"Your location"),()=>{$("city").onchange();$("msg").textContent="Location not available, using the chosen city."},{timeout:10000});
+};
+Object.keys(cities).forEach(c=>$("city").add(new Option(c)));
+try{$("city").value=localStorage.getItem("city")||"London"}catch(e){}
+$("city").onchange=()=>{const c=$("city").value;place(...cities[c],c);try{localStorage.setItem("city",c)}catch(e){}};
+$("city").onchange();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</html>
