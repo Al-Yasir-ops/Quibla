@@ -6,8 +6,8 @@
 <title>Al-Yasir Qibla Compass</title>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2f5;--fg:#132238;--hi:#d7e6ee;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1828;--fg:#e8eef5;--hi:#1d3150}}
+:root{--line:#cbd5df;--bg:#eef2f5;--fg:#132238;--hi:#d7e6ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--line:#293a54;--bg:#0e1828;--fg:#e8eef5;--hi:#1d3150}}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 main{max-width:420px;margin:auto}
 h1{font-weight:500}
@@ -20,7 +20,7 @@ button,select{font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:12
 <p id="info"></p>
 <svg viewBox="0 0 200 200" role="img" aria-label="Compass">
 <g id="dial">
-<circle id="face" cx="100" cy="100" r="88" fill="var(--hi)" stroke="#d4af37" stroke-width="4"/>
+<circle id="face" cx="100" cy="100" r="87" fill="var(--hi)" stroke="var(--line)" stroke-width="10"/>
 <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 12.96" opacity=".5"/>
 <g fill="currentColor" text-anchor="middle" font-size="16"><text x="100" y="36">N</text><text x="170" y="106">E</text><text x="100" y="175">S</text><text x="30" y="106">W</text></g>
 <g id="needle"><path d="M100 56L111 110L100 102L89 110Z" fill="#0b7a4b"/><text x="100" y="53" text-anchor="middle" font-size="20">🕋</text></g>
@@ -30,12 +30,13 @@ button,select{font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:12
 <p id="msg" aria-live="polite">Tap Start and hold your phone flat.</p>
 <button id="start">Start compass</button>
 <button id="gps">Use my location</button>
+<p id="where" aria-live="polite"></p>
 <select id="city" aria-label="City"></select>
 <p>Keep away from magnets and metal. If the reading seems off, move your phone in a figure of eight.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id),R=Math.PI/180,fix=a=>((a%360)+360)%360;
-const cities={London:[51.507,-.128],Birmingham:[52.486,-1.89],Manchester:[53.481,-2.242],Bradford:[53.796,-1.759],Leeds:[53.801,-1.549],Leicester:[52.637,-1.135],Sheffield:[53.381,-1.47],Liverpool:[53.408,-2.992],Bristol:[51.455,-2.588],Nottingham:[52.954,-1.158],Cardiff:[51.482,-3.179],Glasgow:[55.864,-4.252],Edinburgh:[55.953,-3.188],Belfast:[54.597,-5.93]};
+const cities={"London":[51.507,-0.128],"Aberdeen":[57.15,-2.094],"Bangor":[53.228,-4.129],"Bath":[51.381,-2.359],"Bedford":[52.136,-0.467],"Belfast":[54.597,-5.93],"Birmingham":[52.486,-1.89],"Blackburn":[53.748,-2.482],"Blackpool":[53.817,-3.036],"Bolton":[53.578,-2.429],"Bournemouth":[50.72,-1.88],"Bradford":[53.796,-1.759],"Brighton":[50.822,-0.137],"Bristol":[51.455,-2.588],"Burnley":[53.789,-2.248],"Cambridge":[52.205,0.122],"Canterbury":[51.28,1.08],"Cardiff":[51.482,-3.179],"Carlisle":[54.893,-2.933],"Chelmsford":[51.736,0.469],"Cheltenham":[51.899,-2.078],"Chester":[53.193,-2.893],"Colchester":[51.889,0.904],"Coventry":[52.407,-1.512],"Crawley":[51.109,-0.187],"Derby":[52.922,-1.476],"Derry":[54.997,-7.309],"Dewsbury":[53.69,-1.63],"Doncaster":[53.523,-1.133],"Dundee":[56.462,-2.971],"Edinburgh":[55.953,-3.188],"Exeter":[50.718,-3.534],"Glasgow":[55.864,-4.252],"Gloucester":[51.864,-2.238],"High Wycombe":[51.629,-0.749],"Huddersfield":[53.646,-1.785],"Hull":[53.746,-0.337],"Inverness":[57.478,-4.225],"Ipswich":[52.059,1.156],"Lancaster":[54.047,-2.801],"Leeds":[53.801,-1.549],"Leicester":[52.637,-1.135],"Lincoln":[53.231,-0.541],"Liverpool":[53.408,-2.992],"Luton":[51.879,-0.417],"Manchester":[53.481,-2.242],"Middlesbrough":[54.574,-1.235],"Milton Keynes":[52.041,-0.759],"Newcastle upon Tyne":[54.978,-1.618],"Newport":[51.584,-2.998],"Northampton":[52.24,-0.903],"Norwich":[52.63,1.297],"Nottingham":[52.954,-1.158],"Oldham":[53.541,-2.117],"Oxford":[51.752,-1.258],"Peterborough":[52.573,-0.241],"Plymouth":[50.376,-4.143],"Portsmouth":[50.82,-1.088],"Preston":[53.763,-2.703],"Reading":[51.455,-0.978],"Rochdale":[53.615,-2.155],"Sheffield":[53.381,-1.47],"Slough":[51.511,-0.595],"Southampton":[50.91,-1.404],"Southend-on-Sea":[51.546,0.708],"Stirling":[56.117,-3.937],"Stoke-on-Trent":[53.003,-2.18],"Sunderland":[54.906,-1.381],"Swansea":[51.621,-3.944],"Swindon":[51.556,-1.78],"Walsall":[52.586,-1.982],"Wigan":[53.545,-2.632],"Wolverhampton":[52.587,-2.129],"Worcester":[52.192,-2.22],"Wrexham":[53.046,-2.993],"York":[53.96,-1.087]};
 let qibla=0,head=null,aligned=false,on=false,timer;
 function place(lat,lng,name){
  const p=lat*R,k=21.4225*R,d=(39.8262-lng)*R;
@@ -63,13 +64,25 @@ $("start").onclick=async()=>{
   if(head==null){$("msg").textContent="Starting compass…";clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="No compass signal. Your phone or browser may not have a compass sensor.",3000)}
  }catch(e){$("msg").textContent="Compass access was not allowed or is not available."}
 };
+function nearest(lat,lng){
+ const dist=([a,b])=>{const x=(b-lng)*Math.cos((a+lat)/2*R),y=a-lat;return Math.hypot(x,y)*111.2};
+ return Object.keys(cities).map(n=>[n,dist(cities[n])]).sort((p,q)=>p[1]-q[1])[0];
+}
 $("gps").onclick=()=>{
- $("info").textContent="Finding your location…";
- navigator.geolocation.getCurrentPosition(p=>place(p.coords.latitude,p.coords.longitude,"Your location"),()=>{$("city").onchange();$("msg").textContent="Location not available, using the chosen city."},{timeout:10000});
+ const fail=t=>{$("city").onchange();$("where").textContent=t};
+ if(!window.isSecureContext||!navigator.geolocation)return fail("Location needs the https web address opened in Chrome or Safari.");
+ $("where").textContent="Finding your location…";
+ navigator.geolocation.getCurrentPosition(p=>{
+  const {latitude:lat,longitude:lng}=p.coords,[name,km]=nearest(lat,lng);
+  $("city").value=name;
+  try{localStorage.setItem("city",name)}catch(e){}
+  place(lat,lng,"Your location");
+  $("where").textContent="Nearest city: "+name+" (about "+Math.round(km)+" km)";
+ },e=>fail(e.code==1?"Location is blocked. Allow it for this site in your browser settings, then tap again.":"Could not find your location. Turn on location and try again."),{timeout:20000,maximumAge:600000});
 };
 Object.keys(cities).forEach(c=>$("city").add(new Option(c)));
 try{$("city").value=localStorage.getItem("city")||"London"}catch(e){}
-$("city").onchange=()=>{const c=$("city").value;place(...cities[c],c);try{localStorage.setItem("city",c)}catch(e){}};
+$("city").onchange=()=>{$("where").textContent="";const c=$("city").value;place(...cities[c],c);try{localStorage.setItem("city",c)}catch(e){}};
 $("city").onchange();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
