@@ -15,6 +15,16 @@ svg{width:100%;max-width:340px}
 button,select{font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid #d4af37;background:var(--bg);color:var(--fg)}
 #msg{font-size:1.3rem;min-height:3.6em}
 </style>
+<button id="homebtn" type="button" aria-label="Al-Yasir home" style="display:block;width:44px;height:44px;padding:0;margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M2 12L12 2l10 10M5 9v13h14V9"/></svg></button>
+<script>
+// Web address of the Al-Yasir app.
+const AL_YASIR_HOME='https://claude.ai/artifact/B58NHByCtQePKGk3w1VMkz';
+document.getElementById('homebtn').onclick=()=>{
+  const r=document.referrer,own=location.origin+location.pathname;
+  const url=AL_YASIR_HOME||(r.startsWith('https://al-yasir-ops.github.io/')&&!r.startsWith(own)&&r!==location.origin+'/'?r:'');
+  if(url)location.href=url;else alert('The Al-Yasir home address has not been set yet.');
+};
+</script>
 <main>
 <h1>Qibla Compass</h1>
 <p id="info"></p>
