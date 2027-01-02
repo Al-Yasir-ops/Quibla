@@ -1,99 +1,502 @@
 <!doctype html>
 <html lang="en-GB">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#d7e6ee">
-<title>Al-Yasir Qibla Compass</title>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17284a">
+<title>Al-Yasir Muslim App</title>
+<meta name="claude:search" content="Al-Yasir Muslim App is a mobile prayer times app for UK towns and cities. Pick a city, date and calculation method to see Fajr, sunrise, Dhuhr, Asr, Maghrib and Isha, with a countdown to the next salah. A second tab has a tap tasbih counter.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;800&family=Amiri&family=Figtree:wght@700&family=Outfit:wght@300&display=swap" rel="stylesheet">
 <style>
-:root{--line:#cbd5df;--bg:#eef2f5;--fg:#132238;--hi:#d7e6ee;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--line:#293a54;--bg:#0e1828;--fg:#e8eef5;--hi:#1d3150}}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-main{max-width:420px;margin:auto}
-h1{font-weight:500}
-svg{width:100%;max-width:340px}
-button,select{font:inherit;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid #d4af37;background:var(--bg);color:var(--fg)}
-#msg{font-size:1.3rem;min-height:3.6em}
+:root{color-scheme:light;--bg:#eef2f5;--fg:#132238;--mute:#526176;--line:#cbd5df;--hi:#d7e6ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1828;--fg:#e8eef5;--mute:#9dadc2;--line:#293a54;--hi:#1d3150}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1828;--fg:#e8eef5;--mute:#9dadc2;--line:#293a54;--hi:#1d3150}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px}
+header{background:var(--hi);border:2px solid #d4af37;color:var(--fg);border-radius:200px 200px 16px 16px;text-align:center;padding:48px 16px 24px}
+h1{font-size:2rem;margin:0}#count{font-size:2.8rem;font-weight:800;font-variant-numeric:tabular-nums}
+header p{margin:0}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:grid;grid-template-columns:1fr auto 70px;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+li.next{background:var(--hi);border-radius:10px;font-weight:800}
+li span[lang]{font:1.2rem Amiri,serif;color:var(--mute)}li b{text-align:right;font-variant-numeric:tabular-nums;font-size:1.25rem}
+label{display:block;color:var(--mute);margin-top:10px}
+select,input,button{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+nav button{grid-column:span 2;min-height:82px;border-radius:16px;line-height:1.2;padding:8px 4px}
+#tab5::before{content:"";width:56px;height:36px;margin:0 auto 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Cg stroke='%238a5a2b' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M18 29L46 42M46 29L18 42'/%3E%3C/g%3E%3Cpath d='M2 8Q18 1 32 9Q46 1 62 8V32Q46 26 32 34Q18 26 2 32Z' fill='%230b5a3c' stroke='%23d4af37' stroke-width='2'/%3E%3Cpath d='M6 8Q19 3 32 11Q45 3 58 8V28Q45 23 32 30Q19 23 6 28Z' fill='%23fff6d8'/%3E%3Cpath d='M32 11V30' stroke='%23d4af37' stroke-width='1.5'/%3E%3Cpath d='M11 11Q19 9 27 14M11 16Q19 14 27 19M11 21Q19 19 27 24M37 14Q45 9 53 11M37 19Q45 14 53 16M37 24Q45 19 53 21' fill='none' stroke='%23333' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M32 30V39' stroke='%23b3261e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+#tab6::before{content:"🤲"}
+nav button::before{display:block;font-size:1.8rem;margin-bottom:4px}
+#tab1::before{content:"";width:30px;height:40px;margin:0 auto 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 48'%3E%3Cpath d='M6 1v5M10 1v5M14 1v5M18 1v5M22 1v5M26 1v5M30 1v5M6 42v5M10 42v5M14 42v5M18 42v5M22 42v5M26 42v5M30 42v5' stroke='%23d4af37' stroke-width='1.5' stroke-linecap='round'/%3E%3Crect x='3' y='5' width='30' height='38' rx='2' fill='%23963030' stroke='%23d4af37' stroke-width='1.5'/%3E%3Cpath d='M8 38V20Q9 14 18 9Q27 14 28 20V38Z' fill='%230b5a3c' stroke='%23f3d98b' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}#tab2::before{content:"📿"}#tab3::before{content:"📖"}#tab4::before{content:"🗓️"}
+button[aria-pressed=true]{background:var(--hi);border:2px solid var(--fg);font-weight:800}
+#list li{font-size:1.45rem;grid-template-columns:1fr auto 90px}#list li b{font-size:1.8rem}#list li span[lang]{font-size:1.65rem}#list li[style]{font-size:1rem}
+#months{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#months button{white-space:nowrap;height:100%;flex-direction:column;align-items:center;justify-content:center!important;padding:8px 0;font-size:calc(clamp(.65rem,3vw,.8rem) + 1px)}#months span{white-space:nowrap;font-size:1.1rem}#hm{white-space:nowrap}
+#tab7{grid-column:span 3}#tab8{grid-column:span 3}#tab8::before{content:"";width:56px;height:42px;margin:0 auto 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cdefs%3E%3Cg id='h'%3E%3Cg stroke='%238a5a3b' stroke-width='1.2' stroke-linejoin='round' fill='%23e8b48a'%3E%3Cpath d='M13 33C20 30 26 31 31 34H39Q42 35 41 37Q47 31 55 29Q61 29 58 33Q50 43 40 46C30 48 22 44 13 44Z'/%3E%3Cpath d='M31 38H40' fill='none'/%3E%3C/g%3E%3Crect x='2' y='31' width='12' height='15' rx='2' fill='%230b5a3c'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23h'/%3E%3Cuse href='%23h' transform='rotate%28180 32 24%29'/%3E%3Ccircle cx='32' cy='24' r='7' fill='%23e8b923' stroke='%238a6a00' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}#tab7::before{content:"✨"}
+#months{width:100%;margin:0;grid-auto-rows:72px}#months li{display:block;padding:0;margin:0!important;border:0;min-width:0}#months button{width:100%;height:72px}
+#times,#times *{font-weight:400!important}
+#tab9{grid-column:span 6}#tab9::before{content:"🕋"}
+nav{grid-auto-rows:1fr}nav button{grid-column:span 2!important;min-width:0;font-size:.95rem}
+[lang=ar]{color:var(--mute)!important}
+#stars{display:none}
+main.cfg>nav,main.cfg>div:not(#settings){display:none!important}
+#dua p[lang=ar]{font-size:1.65rem!important}
+#hadith p[lang=ar]{font-size:1.55rem!important}
+main.home:not(.cfg)>div{display:none!important}main:not(.home)>nav{display:none!important}main.home nav button[aria-pressed=true]{background:var(--bg);border:1px solid var(--line)}
+#tap{width:min(100%,210px)!important;font-size:4.6rem!important;margin:12px auto!important}
+#dhikr .dc{font-size:1.65rem!important;font-weight:400!important}
+#tab10{grid-column:span 6!important}#tab10::before{content:"🤝"}
+nav button{border:2px solid #d4af37!important}
+#dhikr button[aria-pressed=true],#months button[aria-current=true]{border:2px solid #d4af37!important;background:var(--bg)!important}
+#tap{background:var(--hi)!important;border:4px solid #d4af37!important;border-radius:50%!important;color:var(--fg)!important}
+main.home:not(.cfg)>#brand{display:flex!important}
+#months button{font-size:calc(clamp(.65rem,3vw,.8rem) + 3px)!important;white-space:normal!important;line-height:1.2;padding:4px 2px!important}
+#months span{display:none}
+main.home:not(.cfg){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main.home:not(.cfg)>#brand{width:100%;justify-content:center!important;margin:auto auto 0!important;padding-top:64px;padding-bottom:8px}
+main.home>nav{margin-top:16px}
+#tap{background:radial-gradient(closest-side,var(--hi) 87%,transparent 88%),conic-gradient(#d4af37 var(--p,0%),var(--line) 0)!important;border:0!important;margin:8px auto!important}
+#dhikr{margin-bottom:16px}#lap{font-size:1.4rem!important;margin:0!important}#rounds{margin:0 0 16px;color:var(--mute)}
+#face{stroke:var(--line);stroke-width:10px;r:87px}
+#homenext{display:none}main.home:not(.cfg)>#homenext{display:block}#hnbtn{background:var(--hi);border:2px solid #d4af37;border-radius:16px;padding:10px;line-height:1.3}main.home>#brand{padding-top:24px!important}
+small{display:block;color:var(--mute);margin-top:14px}
 </style>
-<button id="homebtn" type="button" aria-label="Al-Yasir home" style="display:block;width:44px;height:44px;padding:0;margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M2 12L12 2l10 10M5 9v13h14V9"/></svg></button>
-<script>
-// Web address of the Al-Yasir app.
-const AL_YASIR_HOME='https://claude.ai/artifact/B58NHByCtQePKGk3w1VMkz';
-document.getElementById('homebtn').onclick=()=>{
-  const r=document.referrer,own=location.origin+location.pathname;
-  const url=AL_YASIR_HOME||(r.startsWith('https://al-yasir-ops.github.io/')&&!r.startsWith(own)&&r!==location.origin+'/'?r:'');
-  if(url)location.href=url;else alert('The Al-Yasir home address has not been set yet.');
-};
-</script>
 <main>
-<h1>Qibla Compass</h1>
-<p id="info"></p>
-<svg viewBox="0 0 200 200" role="img" aria-label="Compass">
-<g id="dial">
-<circle id="face" cx="100" cy="100" r="87" fill="var(--hi)" stroke="var(--line)" stroke-width="10"/>
-<circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="1 12.96" opacity=".5"/>
-<g fill="currentColor" text-anchor="middle" font-size="16"><text x="100" y="36">N</text><text x="170" y="106">E</text><text x="100" y="175">S</text><text x="30" y="106">W</text></g>
-<g id="needle"><path d="M100 56L111 110L100 102L89 110Z" fill="#0b7a4b"/><text x="100" y="53" text-anchor="middle" font-size="20">🕋</text></g>
-</g>
-<path d="M100 11L92 0h16z" fill="currentColor"/>
-</svg>
-<p id="msg" aria-live="polite">Tap Start and hold your phone flat.</p>
-<button id="start">Start compass</button>
-<button id="gps">Use my location</button>
-<p id="where" aria-live="polite"></p>
-<select id="city" aria-label="City"></select>
-<p>Keep away from magnets and metal. If the reading seems off, move your phone in a figure of eight.</p>
+<button id="home" aria-label="Home" style="position:absolute;top:16px;left:16px;width:44px;height:44px;padding:0;font-size:1.4rem"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M2 12L12 2l10 10M5 9v13h14V9"/></svg></button>
+<button id="gear" aria-label="Settings" aria-expanded="false" style="position:absolute;top:16px;right:16px;width:44px;height:44px;padding:0;font-size:1.4rem"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M10.2 4.6L10.4 2.1L13.6 2.1L13.8 4.6L15.9 5.5L17.9 3.9L20.1 6.1L18.5 8.1L19.4 10.2L21.9 10.4L21.9 13.6L19.4 13.8L18.5 15.9L20.1 17.9L17.9 20.1L15.9 18.5L13.8 19.4L13.6 21.9L10.4 21.9L10.2 19.4L8.1 18.5L6.1 20.1L3.9 17.9L5.5 15.9L4.6 13.8L2.1 13.6L2.1 10.4L4.6 10.2L5.5 8.1L3.9 6.1L6.1 3.9L8.1 5.5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<p style="text-align:center;font-size:2.3rem;margin:0 0 8px;font-family:Figtree,system-ui,sans-serif;font-weight:700">Al-Yasir<span style="display:block;font-size:1.5rem">Muslim App</span></p>
+<div id="settings" hidden style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px"><h2 style="margin:0">Notifications</h2>
+<label style="color:var(--fg)"><input type="checkbox" id="non" style="width:auto"> All salah notifications</label>
+<label>When<select id="nbefore"><option value="0">At prayer time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="30">30 minutes before</option></select></label>
+<label style="color:var(--fg)"><input type="checkbox" id="nsound" checked style="width:auto"> Beep with the notification</label>
+<p><button id="ntest">Send a test notification</button></p>
+<p id="nmsg" aria-live="polite">Notifications work only while the app is running.</p></div>
+<section id="homenext"><button type="button" id="hnbtn"><span id="hnname" style="display:block;font-size:1.4rem"></span><span id="hncount" style="display:block;font-size:2.4rem;font-variant-numeric:tabular-nums"></span><span id="hncity" style="display:block"></span></button></section>
+<nav style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px"><button id="tab1" aria-pressed="true">Salah times</button><button id="tab2" aria-pressed="false">Tasbih</button><button id="tab3" aria-pressed="false">Hadith</button><button id="tab4" aria-pressed="false">Hijri Calendar</button><button id="tab5" aria-pressed="false">Quran</button><button id="tab6" aria-pressed="false">Dua</button><button id="tab7" aria-pressed="false">99 Names of Allah</button><button id="tab8" aria-pressed="false">Zakat</button><button id="tab9" aria-pressed="false">Qibla</button><button id="tab10" aria-pressed="false">Support</button></nav>
+<div id="times">
+<header><p id="label"></p><h1 id="name"></h1><div id="count"></div><p id="where"></p>
+<svg viewBox="0 0 300 130" style="width:100%;display:block" aria-hidden="true"><path id="stars" d="M30 30h0M70 12h0M105 40h0M150 8h0M190 34h0M232 16h0M272 42h0M55 60h0M248 66h0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 95A130 80 0 0 1 280 95" fill="none" stroke="#c9971f" stroke-width="3.5" stroke-opacity=".4" stroke-dasharray="0 9" stroke-linecap="round"/><g id="sun"><path d="M0-19V-15M0 15V19M-19 0H-15M15 0H19M-13.5-13.5L-10.5-10.5M10.5 10.5L13.5 13.5M-13.5 13.5L-10.5 10.5M10.5-10.5L13.5-13.5" stroke="#ffc400" stroke-width="3" stroke-linecap="round"/><circle r="12" fill="#ffc400"/></g><path d="M0 100Q60 78 130 98T300 90V130H0Z" fill="#14543c"/><g transform="translate(150 112) scale(1.2) translate(-150 -112)"><path d="M112 112V92h8V76h3l2-7 2 7h3v16h5a20 20 0 0 1 8-17q7-4 7-10 0 6 7 10a20 20 0 0 1 8 17h5V76h3l2-7 2 7h3v16h8v20Z" fill="#06231a"/><path d="M144 112v-10q1-4 6-7 5 3 6 7v10ZM134 106v-6q3-5 6 0v6ZM160 106v-6q3-5 6 0v6ZM123.5 90v-4q1.500-3 3 0v4ZM173.5 90v-4q1.500-3 3 0v4Z" fill="#e8b240"/></g><path d="M0 114Q80 100 160 114T300 108V130H0Z" fill="#06231a"/></svg>
+<p id="phase"></p></header>
+<ul id="list" aria-label="Prayer times"></ul>
+<small>Voluntary prayers are also avoided after praying Fajr until sunrise, and after praying Asr until sunset. The red time windows are approximate and views differ on details, so check with your imam.</small>
+<label>City<select id="city"></select></label>
+<label>Date<input type="date" id="date"></label>
+<label>Fajr and Isha angles<select id="method"><option value="18,17">Muslim World League (18°, 17°)</option><option value="18,18">18° and 18°</option><option value="15,15">ISNA (15°, 15°)</option><option value="12,12">12° and 12°</option></select></label>
+<label>Summer high-latitude rule<select id="rule"><option value="angle">Angle-based</option><option value="seventh">One seventh of the night</option><option value="middle">Middle of the night</option></select></label>
+<label>Asr<select id="asr"><option value="1">Standard (Shafi, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label>
+<small>Times are calculated on your phone and can differ from your mosque’s timetable by several minutes, especially for Fajr and Isha in summer. Follow your local mosque where they differ.</small>
+</div>
+<div id="tasbih" hidden>
+<div id="dhikr" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+<p id="lap" style="text-align:center;font-size:2rem;font-weight:800;margin:8px 0 0" aria-live="polite"></p>
+<button id="tap" aria-label="Count one" style="display:block;width:min(100%,300px);aspect-ratio:1;border:0;margin:24px auto;background:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2L64.1 16.1H83.9V35.9L98 50L83.9 64.1V83.9H64.1L50 98L35.9 83.9H16.1V64.1L2 50L16.1 35.9V16.1H35.9Z' fill='%232d4a73' stroke='%23d4af37' stroke-width='2'/%3E%3Cg fill='none' stroke='%23d4af37'%3E%3Cpath d='M50 20.3L58.7 29H71V41.3L79.7 50L71 58.7V71H58.7L50 79.7L41.3 71H29V58.7L20.3 50L29 41.3V29H41.3Z' stroke-width='.6'/%3E%3C/g%3E%3C/svg%3E&quot;) center/contain no-repeat;color:#fff;font-family:Outfit,system-ui,sans-serif;font-size:6.5rem;font-weight:300;touch-action:manipulation;user-select:none;-webkit-user-select:none">0</button>
+<p id="rounds" style="text-align:center"></p>
+<div style="display:flex;gap:8px"><button id="undo">Undo one</button><button id="reset">Reset</button></div>
+</div>
+<div id="hadith" hidden></div>
+<div id="zakat" hidden><h2>Zakat calculator</h2>
+<label>Cash and bank savings (£)<input class="z" type="number" min="0" inputmode="decimal"></label>
+<label>Value of gold and silver (£)<input class="z" type="number" min="0" inputmode="decimal"></label>
+<label>Zakatable investments and business stock (£)<input class="z" type="number" min="0" inputmode="decimal"></label>
+<label>Money owed to you that you expect back (£)<input class="z" type="number" min="0" inputmode="decimal"></label>
+<label>Debts due now (£)<input id="debt" type="number" min="0" inputmode="decimal"></label>
+<label>Nisab based on<select id="nisab"><option value="612.36">Silver (612.36 g)</option><option value="87.48">Gold (87.48 g)</option></select></label>
+<label>Today’s price per gram of that metal (£)<input id="price" type="number" min="0" step="any" inputmode="decimal"></label>
+<div style="border:2px solid #d4af37;border-radius:12px;background:var(--hi);padding:12px;margin-top:16px;text-align:center" aria-live="polite">Zakat total<div id="ztot" style="font-size:2.2rem"></div><div id="zout"></div></div>
+<button id="zreset" style="margin-top:20px">Reset calculator</button>
+<small>Zakat is 2.5% of zakatable wealth at or above the nisab, held for a lunar year. Views differ on jewellery, debts, pensions and investments, so ask a scholar about your situation. Figures you type here are not saved.</small>
+</div>
+<div id="qibla" hidden style="text-align:center"><p><a href="https://al-yasir-ops.github.io/Quibla/" target="_blank" rel="noopener" style="display:block;background:#d4af37;color:#132238;border-radius:12px;padding:16px;text-decoration:none;font-size:1.3rem">Open the Qibla Compass</a></p><h2 id="qtext"></h2>
+<svg viewBox="0 0 200 200" style="width:min(100%,320px)" role="img" aria-label="Qibla compass"><g id="dial"><circle id="face" cx="100" cy="100" r="88" fill="var(--hi)" stroke="#d4af37" stroke-width="3"/><g fill="currentColor" text-anchor="middle" font-size="16"><text x="100" y="32">N</text><text x="174" y="106">E</text><text x="100" y="181">S</text><text x="26" y="106">W</text></g><g id="needle"><path d="M100 52L112 110L100 101L88 110Z" fill="#0b7a4b"/><text x="100" y="50" text-anchor="middle" font-size="20">🕋</text></g></g><path d="M100 11L92 0h16z" fill="currentColor"/></svg>
+<p id="qmsg">Open the Qibla compass, or use your phone’s compass app and the bearing above.</p></div>
+<div id="support" hidden><h2>Support Al-Yasir</h2>
+<p>The Muslim App is being built to help with everyday worship. Donations would go towards developing it further:</p>
+<ul style="list-style:disc;padding-left:20px"><li style="display:list-item;border:0;padding:4px 0">Web hosting and keeping the app running.</li><li style="display:list-item;border:0;padding:4px 0">Having the Arabic, translations and prayer information checked by knowledgeable people.</li><li style="display:list-item;border:0;padding:4px 0">Testing on different phones and fixing problems.</li><li style="display:list-item;border:0;padding:4px 0">Improving salah notifications and the Qibla compass.</li><li style="display:list-item;border:0;padding:4px 0">Releasing the app on Google Play.</li></ul>
+<p>Given with a sincere intention to help others in their worship, your donation can count as sadaqah, in sha Allah.</p>
+<p>Donations to the app are not zakat. Please also remember the app and its users in your duas.</p>
+<button onclick="this.nextElementSibling.textContent='Donations are not set up yet. Please check back soon.'" style="background:#d4af37;color:#132238;border-color:#d4af37;margin-top:12px">Donate</button><p aria-live="polite"></p></div>
+<div id="names" hidden></div>
+<div id="dua" hidden></div>
+<div id="quran" hidden style="text-align:center"><h2>The Holy Quran</h2><p>The full Quran opens in its own app. You need an internet connection the first time.</p><p><a href="https://al-yasir-ops.github.io/The-Holy-Quran/" target="_blank" rel="noopener" style="display:block;background:#d4af37;color:#132238;border-radius:12px;padding:16px;text-decoration:none;font-size:1.3rem">Open The Holy Quran</a></p></div>
+<div id="hijri" hidden>
+<h2 id="hm" style="text-align:center"></h2>
+<div style="display:flex;gap:8px"><button id="prev">Previous month</button><button id="nxt">Next month</button></div>
+<div id="grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:12px"></div>
+<p id="eids"></p>
+<h2>Islamic months</h2><p>Tap a month to see it in the calendar.</p><ol id="months"></ol>
+<label>Adjust to match moon sighting<select id="adj"><option value="-2">2 days earlier</option><option value="-1">1 day earlier</option><option value="0" selected>No adjustment</option><option value="1">1 day later</option></select></label>
+<small>Large numbers are Hijri days, small ones are the Gregorian date. Moon shapes are calculated, not sightings. Based on the Umm al-Qura calendar, so UK dates for Ramadan and Eid may differ.</small>
+</div>
+<footer id="brand" style="display:none;justify-content:center;margin-top:88px"><img src="data:image/webp;base64,UklGRsApAABXRUJQVlA4WAoAAAAQAAAA8wEAkQAAQUxQSMUoAAABBmvYtimSWlVV96zhFiJIsM2iAXKIu0OIEncljsbdFYu7y0mAeEJOSAiH5EgUCU4Md4KG3Znuru+6unuqqnv6yP57KyJgwbYSNrqCNUmzC2jS1Bj7j0wkF22WvsgczurTyaLNbMJDodSvdQH5FqOY4PVo3WUReYDFw2Gx/lyeQz4A6dGo+rJYtF0QlYF4UfB6sbb7JSoXy7hQ6sN7zCvW+MbRzK3vimBt5pEHZSrQfeEO9d09FhWXVRvvYG79VlvOLlb1xpvrsxsFa/F9tNVEbmdO/bW8w/SwbJRs/VUsWvwQls2QPt1ZP90oWLNvitVwY31UHDTXqv7/XMdy9c9yk3/FNUnxKubWN7XhV1QgJBOfLmBuPVOnGJT9QCsBXcHc+qQ2+MJAw1JgUBzCcvVHrTJRH49/SZ5eoh3qi1r+sYFaPM2a/2goufqhlr1vpI8zF62mG8l5/wcLF47rgGdauYlKnx5hDhes1Q8mJgWn/L+7kRd3rlueYc1NNCqPiXlq0ep7A4F/avaLwtGltM1M0R2bSm1yq0//Aad7oP0J5x6DyIbMqjvBSMcWNW7Bmn9rIjgn68L/x3/COxf9s5YAO+0cJ6PCTcuPKc5nFk1NJJDnMTfbOvBW3G5xiw33s7jxprMT186+t91y170Wd95+B2Bvv5CbuzPo5utvuvX2226xN1t7y6325ptGNORIfCi2uyN05dZYBOxtNkw3VzGebW0/hYDAlwR82T6TwgX+aqRPKD/CLFr+aCJ0bpaLHA1Xa/3skizmLu7RWPmzYNy0Go8kfbqLOQmxeF9v6tuuk/ERcb+SF1sjrUe/7siRwa3sNcP/6nC1+61mGMnZGRYXZ1LeV6Y6eRtzknGjX6cwsmCnu4wbV+RdOocK3rZOXCTU/pT3NJYuaZTpVw4xVdnzXqD3s/cShvklI31Bo4BF61km4p+Q3Y2CfakbMBLQggqORNxCntLIn3LGcFE+X9el6WMCc5JVTNUCnaEezmCZfrU4XlPDvuzHROb0OSoY6HNMcH0E2szTSyDt8VktOujjS4JOBjA3EbdqmG0OHBzmW6mToxO1HYvbda3e4v1Qs81E6WtawcPMzZo+aVAu0CuhGg3CnW8itQOZm1EeI1+HlR8ykYjbDLIEPj2hP3XNq0zwrwTvsi2Qaiuxrg0X2b5obr6CAk3b/sbJ1GZu2Vijra9xs9BbtDMpUn5AJoWzpqsN7imhrpqL9JjpJIDbpr9I7aprEgTPwXhdsC3Oy/irYF30dft7A8YzrxMYh2nYdzUYbh9Q3bFZFAeX6B0ELO5mTnrMEIwn8WqAzisZbNmVC/NPIPLVrxYfh5pxqvUsach4lnS0kb7jCphXUvuF/xnCIf4lDZC0tAnjqTE9Iom8oQufxXumDYiL3PcaE2WwsX20LtsLrf8gXev+3s0O3LIHKR/oUoE+yCWJpYOOv5Cns9RH7ZGZEwf7R9E2eTmPuUnekmIGwVuvDlLaxeIqfascEr1m/eVj3Vvk48zNTjlUk/RZWbLDx8Fuy8kgbd+buVnjFfKMkNO4yAZwcIauCQX0Q87hRo1yl7UBNPqP0L6sY3EqqbE4jDnZKd9Jy35b/Pvi31Xp19/erWQiaSB6TP/N/q5Oi39ds7p3tkSwHTeZZZDox5wE/QKpAgcf6c8blxm5ZPGSbp0t9Mn+K7go+07TFzSJiezo7VTbhbsQAFclBp68IYDrksUBtDpbVWBxE/mmI7yfSsKtutU8IYJ32KT95re+LRcmn22BtkU+ENPsL/bYQIVYWGRQoN/a8qzg4A7y69oaVAhHCpEwMeQASctrMlQJHBW/yYDMMvqjNePmWbrAwRX6l7eYo8f9htQE9HNDwdl/hPSdS4BnLYB/dEr/NeHldaFjNtxwcAAVaHHn7IjFSRRTszdfydyUsh9YUriDf+rlWOYkbI/S0pHM+Y8ZBnvDvGijt3CYkyG9njxJfuescCAFPv3egbmZyaaoq1iC1H08ZRzZAA76eLpVcn6V5uQh0Ga91O3zbKT/KQK392lnnNKngmVGc2xopJDVGYI8LGqfkZoQvE+g3Ucp0RGeDj+GC8nDNUr/cq3GJ4vXdeuwvKXg/7XHZOXY5RS/K7xbVjiIgqiqFrXLhljNnQeJdX8qsXibCVNu1/YFJYeLRrqu3wB/qK/SHOzjW6lZd7pRXDmEDROQpCve2NbElnLhWgueoitAIizOizRTHExBrB0s2IU5mfjLG5V/2cdV70hf2fRqOzCRCjNSAA6O0r+8zRzl8rfk6zt7DVqD5kPIdHys3lal8dyatiahTirLuLE5jou4WUn0NBlIyh4xmd4qA464GEbqtrW56kx1lVvcwZzU+vnTCNiLeumvcMriUo1RATZ24ELTTOL/oFH7vfa2e+2BJnGL3WSBF3FbK3fufeAB+/fdqarI0lIfnE7M+IpyN9HWk32J4mFOWeGQkCJpWXpPuPujEou3WIuVJJWtaHFDxlPpF0gFgRbLdatoYQOHF9nUao2EEg8XMUf3Me92OWf0pHmrNsdMtmsWvnf/ie2jehCJWoXodflL3yzd6EUx/WPlV09e2bucgTtauvbtg95R6tN3D+y5SzyEnDXr1TOyZ3fby/bo3m3nolpHsxNHTV68YvnSaS+YH74nFcL4ZhV4+KYpE1lwQpWRZdEtfG1nf1aAg9P0L/cVNSiLZzQmWXzKXHXJHjR2hkf6VPvV9R3Nr/cs0O7G74qCKhWRnTdun8goDeoBQUE0IrLoK6v0FObaYDwLYwu268OqXnhjHehRQJmkWL5uUGJfhOYiPaDZrmD9vECJ/IqLUvXzm1n7iaZFyaC2V6xiLfYNfKkxqGsUT8UhPXxWLAieH8jiFNhYfLa+tDuDMCAMVruxG2O2BlBZGvP6q9MFE9wYH88UM0zTBCcyAYbrQl+C0H0Ats40tkdtp4CyDHz8vRETJdUOf0r1u29ioUzTXFl4fZiTArPcdBCsZrvmC6mPKRFcQNfz5+Ee5ijWlg9bHFUwpEkPpW8JhXGNmKNXhgvWEXwDW2XgScK/jmAQSqSPoqTqjbAYKT0UJ4t3mIsdPiF4Cld8Qz1oS6jZBh6+bFhKbxzcqW5XVLdbdL11jrrePYwz5PaSAAd3aVfFxlVaXEiBxpoFxf1EguGo2QQvSDQbBOb2Y662UZe/HGsVhinwCU83UH5m6bLn4ri4Vhkji3cYOizQ+OKb6X6bKKAscrDaGw9/L+FGzhot04T5AyYiY1aRKqKSVjdnPDk/5VKCO1ULNBLIsMPHQctVUkNQfBtVsMrRxY0mQcHS1uM1wtFgckJj/YC+68xcU54v5joN7/HGs3XDZgtGbWLv9eQjs6jls6qS+ePgAnVkAjouCrPF0+RBGeVLmZMZ4OBQ/Zirp1kZe1xTQRbPFLUDzrp9QzKgxMmHHaCMDbf2AyokNdXDqn2YMM1M+YC9TR7U5E1q4y/rY20iowu6sE0qL5VDHN9JFQHNK+fxnjgJJfJbhyMTC4ZfDBBgH7avDKT6nLOyeXydYEdvi9VvGrKpmyr0Dm5ProCPzf2ZMMxMF145TBcwoNZI9bbZzHCYDEgnn1QwUaIzlQxM5rvkED+oQxbQocxJzEwnNbhoukwGaujfjf+NQNMKTmYOYvCua7yAUpJvywQvDmdPz5caZAD9VaQsKB7R4AvTWB3Qx9/oT3Tb9dXYc5VWQ0urdXBW8cWiBdYwLVwwf561wJxFjzHHqO9UKx+X81KIYG8pPZDYVnTL2sUQNRZvZglYnKIP27dk8HyNotmcSL7UVJ6NJ2nwGXFFcXAE0z2HKH1b/A+gNnRkPMqcCR3Pmi0gdjgkw0HNSpMG8WMjDh0N1lMK6e9aBK/ZqHfcw/tuCUSwNltIKm2fUHyO1fX9S2xqw4SeO0wW0pN3dVUiKcnIHQcvq4yU6nNN4GsI5MJyjng4O9ZKqN0Ctv/2s12tmQ7Mw5PMgSFPFXODPj5ItOCgy1ITnR4NdtGyJPCQMBWCyfp6FuyAbSZevS040sbFzWrzAzqWO8Vxe01tkYfrmZshBG+/UXeCDyhBZ69A06UyUDWuutlfPDt29KMTp64nSK3xxzPH6OwoSb51Qk2FY1vtfe67a6nIJItJwuGmPFHMjeraNTjJQapxsMsvRuXWTDA9yyhI/gH5uR44OGiTSfFNR6QsHJW/Ka0PaEE5RxFcc3ka0JwcR1oIJ0GCenxWkjhPUipgcXzMyACE9a8O6lBWZM9Ox04iqMWTr8QR7D0lMtgyUOVF66t/I4nYZXIz1UmM63g8IdJao90ctJlvoj9Et2FKwxcGwMV+a008e42lvNHFGWqnfdzCXEVAnHk66c+chKtn51LMwB0xzVxksKlLGD2NvEm+tITpl7dWNebItJM2qkXSsqrId47yuRRoLojLHMEBWGsZWj5KkRtbeqsDuSDNzALYuGDS+AnvT19Vq3m+zaQhfN+cOcgOcNFvHQUmD1KnW+T4u+YO/ZZ2KgddjFCHzuIjJpJSFoOzXgP7D7AAjg6XotQ/Wg9Ye3T/LsXN0UH37b40DbPBx5fgO63zCDNPC81xVKdQbi07pC6Q6s+OPlFwBGunHDEuydYIqIc9o/8KKtC5Gu/mG682QII2vHRCu7gjzfdQbl1Inr4ZTN8hVBOqlqaFkey53kh4miJYP1/TxT+eCaVRbbdrQpyvYSLZffs5cVx8RAnSWEXobWi1b0ZA08v1d+csRtAfQ8qYwWzqZexh3QFxPnMjOm1VU+jqWAZ1oeN3NJq5SMAzyt30YcG4trF6AcCVkdlpnonO3IEJZkRlihht3GwiLzEOhtJ0ygTRU0y6r4+e2vtRzEmWzS0v4q9+nW+Y6vz7FXBbOdcs4NL39jM4JjkavNyTGR2qAjV5CWXUh8fpvI3Ux9CdTGhG5Vg0vcnl0GD6h67XEq4dENpTfEFU/Nln0fQHE53dmjkoLYZyeK2JPM9SKwrWegNJ9RD2CsbVLXGg2qmAVjVhXIdhpu4X1cfkIVXwLQ6Rihddk3ZNj4xip3nxCCkArNHvFOhmf4rosEWJDPJDyyLDFZuMqnGBDvM/FGzam7kinYngLea1C7WEfB5iKgPqpIE8mZq4uqcQLW5ljq6b6mcK1Hadzdx0mJAQo6ej0nl2QqB4gkiutsYt+0HDSxEclYu0lTn75j5lDKozA7fQ1f8C3YIxAQ1iObNZwafqQ+hhbptQTakqKXAxsI4M5ImUhMOdrkRSXtsf7eJe8tRMYyLhbmkj0HKFDAxifLhxDYG7RQZVtOmITp3RoXXzqNqnka8HFu9qzl2Re/aX58+rdosuOQGgJFi8y1xuog0MJoK3mK0YFVuq3aZEmBf1Ij16lDlpiMURaot9TBY5RwC2OOVsHwnNR3xfJjRvKTGwOLnoqNT1sCcZ75jb/fi7Jn49d3s8DBtXzpz88jULKVDycgwXV2l9D2zM1BkvnNIpFjNhQDp9vtLbmzsm2niqPtI+5rcNtbRMjZN4/I/64zSVomAfkK/meAPbdDNYedHXZc3cRSXgQU0FuHhbJwEtbp5gXYvTX5qfQg29wkQspG22GtzICbyYj1u/uS02Ck+kgsVINQF9x2Gk00x0QftQswtybGC+NBsFq67TdZm+//Krr71p33j9NQCv4zW8+uarmkt6SWtbMJ6An9JC+4w7SU1H6omGVWSBvzyzNlYH1lMMsoqPqpMEgwwWjxo6X7Tp++vahLbxJDxXzAjdwXY3cw2qr8po68JIS82XEUmKxxZM5KnkGy3uJx8pJ4vBzE0+Ds9iYnrAxU3kpfDhycPD4nU/2hZIMksGq8FF89+NoypjHy8bnqhmEGkwXJcNNGlCFZ/pw+xjSbVaS9n/l0xOzOtrIdwhKiZ0eLHWYd8zSFLLNzleYh7Swq/U8TGHUYQwbHPxoKzkvFjkmMXe28kHkqzYdm9VFATTezvPmCHJ7mFA+Xv6KAe0ZLdQS8/kmO3JHtYgGMioxA30LPKRegpof+6YM9MpYnysL8izvudbTfut9QyyITo+ZQZw5F6lWIjSBRbHbE/UPqVP+LEnc5IzQsOGpgZx+YeBytjWDPBpSFI5vc6k+GQy4ezrUuDhVSZS4FNKkJ7Qc5U2Kw6VdkCdpNR4QeGYxZ4/UbJCgdbvw0QRzqJ0WN/IgIn62pP4tTtzs8CkxFhcoidA4WrGk1jK9wwkpY+kzTsznhTBTnvo/gcfePChKEX7PTzajhlrx9jRY0Y/NZCJhHxkgINxlNef5hSnLd9CmmaARaN7txC8IEl9bujJhCHPmi6sM3p47Hn9i6S1f2FuBvgkKS6uJQntRyVOZyLpQ4peCYCPG5ibiFSGByXkQz0ODiVP6tZoM3MiF2oe2xD5k+DO4YwKwc14LkUEDCrQx7o9iiRB/1/pMzf69qpXOsOoc1J9s26TRCkIaEEZR2KEmyBBz9U6PtDCkZtBVlcJwPwJY2+8Apfjstsm/HvGNpLGgFuGna/6lyTjR29gcT1zYrjGjDTAaKZoE1nbj7lZWEh8kGrVj92VToIT77srjShGr7u4rRRjslLHwfE6DejXW3trDqIp5OtWG/Qa9rlx8saYVX6gj6Jc14LxJLi4JoUFAfaKiazuzZxS87dEuBgcltP+FTiOqkUUlAYP4835KZcFPjRgovQ1OrpJZI51Y8mxLp+aDIDH+uV3Ov2ZhXUEyNgK7Y3+JKtdXGuCiThvGUkP5iSgYSp8lgQXFxvpELNyoh52CSAoTnEbJIr/gc7Are2YMO3zLcvgasFariWp1rsYNHfgBf97EiwvejsiH7td8OL8yDmDWdKN/tDTin7+NACH+5qJLAn/T1ZxcREFWvVoKHPTnZ8KMt2XG5ljyJzScGXCBQf76XSmvn9esGkJ4LElQHUPz/a7+zdNLQf0e3wkJ9eSPNM6j1dNZGlX5iSgxPdwzzdQn4YnVgd9taeNDStW2uVLsSxKy1dYu9zalatWY+XyZRZr/RDtiA4z5paXhCuSonsu1+Qg4qxyIQWGb+GCXd+eOfrpbBqNU1ezpD93i7nKF5hhMSIdwA03rujJ3Cz2+bo4xTcpX5tUDZ58DGjZDhWVFeXFyYYJ1lZaW2GBBpVPkq+RU5ljtnpeabhcx3sqjMZESYMnt6zYPS/JEBf30fQ2scsp9SaGVzTNJ+gTx3yuAx2NYqE13DjBRJb3Ym727tu7GORLA72OuTzpOtZyHUm1Xw8mbCW7exLaKJhl8ytKwmWJuUFT19hXi4tx5Bni4hzK06Le+ltcrtgngNqVPYpIsV/AMAnmvGNU7M6crN3Py7ETPBkYDVDmyV+HkK9pn925gwRJ8H+or9klCr2ZE8+ywKWpAotzuauL/CGFwDCz2GubLy1tPJvp6kGgh0fSKEuxX8BYeOVnRjt0Y47h6hKOsT42r1VZoDuYm8JYrNxMCjRjrQRP3CB8QDfq3HAhC9n7Ohxcp+NjpryhKFzWdQUFZIRgbWPVGRCeaaH+isHLNZcmAa1tzXiisZfX6Ej06zCCNfjSRBbvxhwjlqdzP08YKhlsvTuFMhx+hAxIzcXMSfoRtIEkqUPekvHYOLz/BE7UVEqA82LDJwHYKL4D18TqzGA3wSuLHuGWlpZc2ThywbXREtBmgQzU33KSjsO7zoRE8qmJ/FbDHCNKdD8vx44xGpZzTxoKwd4lTz/qJmHjxAvkQTfbhWs0rr5Eb0mIYJ3rNM0cwchyhVV9X43chUnGLVRXcj7wy119i61teMYvpPkQeoQ5MNzN7DpmbVWy0ApW9bmBRDfxRWlWf2iAxYBaCvTlO5iTinbPS039PBq+JmUfzVfKgKa7HNGCjixm4O5PMiC10Jw7BnTf1VYPuu2LIKp+MwR7RB0RnxAsfPO+wRfhllcXk+6ERfsVsdA0u15HZRTaZMWvjXboyYSe3728TZjqvAl6BDuqzkTvSqUMB2M08ZBBH54UCO2E70E0EPo/BBf36yovHuzaOhmzU5IZgg3WGRtYpQ1QNwT5o+CIj9UwXtARXR4nlGZfk2/wf3bg0FG1hVJIf9MieHe9wsO96ShnzVZSoA73vzhSaBKDNXjybSaivqD/AATbLR9InXgoGkUpTcfhCb5zgTyDUVjxwULQtoNorKdZP38ikkpT/YM0EmSwyh1xx623Abg1lm4pSjfZm29BzB7gZjtI66KDw8nXlSN1Uqlrq203NppXIIX2ucMfJDW9Zu2ZCMnEWwz+kPHZUFt/Kn9Nxl5yO3Ateen0X8fbdrLs+rSBgyb/1vscVGdm3njtP/QwLiUFd79XIym6i5mGn69KTz9kIyPZpYnhounP5CNBCihvADir/o78II2BJ0t24YIZ9vMnWZ1CFbX8QX8eMMFxU0iO2bx0On08LbU4UmOxH5vLJQ0GaKwN6JcKnjO4t1N6LN41qRX025ZAZIHGj0Fg0C9gUflsCiN0C7QufnPdaLenSggctNAWZakyM0ryaBwgdL97K2H7pAJH2TytDGIV+nu4uSww0aRWnCQT0wWS3nVuNrufJxjOWELwkxQC0PxeypDreFKxugTAQbPp5GUVnTqp6a7bSarw5WdcpDfHkbZ7Sp/9VBoGpwBc7PsrBSbNJrAk7+LsNsN7uGE0Wz1aSzAailU8ZOO1Fswxf+79cdN7uGtS6tZ2sKNy3gOZ2bmFn0mtDAc3BcqJCLwCncLclNpoh21eQWmwrevBcLOv8qFgZ5SGi31lGOr88RBm1jV/gQD1nUsZWBCmH8FcfoOfVxr+jKL9WKDn81sJiD9kpTbZI+DHQUytmOurwpq344oZqfTK85endSvDwS5zVW00QxxKQUkmr+GsxR+kSasbcrCU5APSpdc5u0djyOJSjc/RpE8Na8UBDvnYi51SikZWE8LSYJc5Lu5QG66eMpFbho43zpLqUdm+jVXXlkknOtq6Wq4x/7libtaYsy12+yql4hzyssdhFJRiQgsI1mXM2EcwzkYJj2DMY6eGYUiLPceNBkJb8SjsY3asvb2MHfFkaPw4G7NmzNhrnJLMfrnP2FFjRltgzNjQGzx6jmldRp97fe+cXlAdsgufOcZhsBDsiLEPjRo9Jkzh6P0xj57GuG7kJe933aRF6qzw84RLO8UbsJqbHhkTrwuMGzPqsVOYiMflkMdG4eFRkUvjxo4edaubYsNo8zN52cXDm4yjlC5w9l8yOVFt1Qy85ZmXX3/12evP6F7FkM6lk4g1jqruhwy+Y9zL1j59x8hBNQ0YwP8TfuG54y/kZ43Di/DwlpOucv3kgGmeC6w2GZhSoqaeYhiEzi9b3FpEYsNNAmJdI/eM/eelC63Frr+Sn008TMiF5f+ZSTjF/SRIOdZcWOsqTf4PSS6ql5OfRQr0juWC1VeSRc0K8rOHh4/KI63HSLeYyN0yRKifVbL6jAIuuq8iP1t49LeKSOs50m11KF1NhramcvGjTS6OoDxNbRBpvUd6r6agaym+mpu1qEMD+rpxpPUhWUf7NGzWOEpNmwFNGgPWpiAOKps1adwolhpbALZFo2NoWkzrRbLHhj+WrV4VJRsmAHbFyimJf1vXxf6LVq1ctTKWIlMBu2z7102Yg5ThNkzQ938ItVXGXT96g7W9L0YWFU8Hq3dEbQQYYGYbT7f7KmaoYYiFtS5MPUtqNIS2V8rAz9Sv+fY2GXUX+3BIpgdtJoM0q2l2yjzLX5GMqvE/IwTcqvyEYaj/44r7bCJP9Vh5tFSgaY2YSKRbyZeqXwKKWfpjqxKUWfNLLr38iuaMKwxpfPHllw5uH3OZs5aXXX7FhYph44IdMOTqoUOstVddjaEILdhJVUPOWUOHjbj2umvtiOEYMvQwZdWVn3fVlUOGDR854uqz9xaMQ+32sUMuvfIoJuJGDLz6kkt76IPN2cFDrxxyxY4cGmPaXgOMHGGH23D90CFXDT1a6WjZWZfZq3ZlXNueW53+2KfTpj56VgcGR+fZUVdcPmJgsZ3HXHLB4Bq994L3irzra9jhIs68ajC6MJG67Gf061xTE3y/d7HXJr2dPmbtkL5CsD4EoBsTCkM6EYB/5hweGdGTgKBtsVUuXiFdOqjYU84qV6sNeos5qua8VXkGvJIp24CDz1XWCzaZEM2CpFNULiMA9zBHOxxMlyapHf2TgOM0hgrW+P61RSZufmNXrU1/JwD7x4zhbAYBlzNXX0GTCDB87Jwzu4SAK5hNv3jQFhP5rNxUXPQx+oWfn3cOtQT09KzdWq2k3QavkKcHmBtR/adn1+2i4gmv1lNMBBYu7auiYr6Xt37cJHgvKmmyOLLIWushIEwsE1zF214e8vdWXERM9LbZoVoszqC8V/CXNmRcc+vSK2geMhivdnRpaEh/NRZ95hPyBUko1BFWD2COZvRB5P3C5oJHTPP+tBdpEazrds8WbG13JkwQ073t3iXpgxw77E8T+djwFo2DXqtMyr90CLUU9CagrkbJrptJwg8GMiekpkDYoIakekyL3E+ZKX9CwMMrapZREBoZsyoo0N3MUTGR/NjDjU78J7jqMNyglr8gXyKg03Vt53CSmrC/oybqVD1GiWA91lDBJ2xbvCrmu6ez6pOY939lbsS/KU+DtTh4gPyiKXGNmEUFurQEwOKobdJA3i/jwkS7LiVfrz93ZA5KQl+SlO+qhQK5ri0XYN00cNaqpmu3HjVfU55u7lLTuRMqGJT4OLW6a5fqLrZT9Y4Manyc26m6S/W5K8kPNu7IuIL34lV4E3Mh2LsmOHzv2KA5H1/pDrsGNV3Qvfp6KtC/uuxmO2scbbYyZKAKjha/kRfQlGPaNW11yBuxX+ztxIWKT2PeR82liEt1cNa46EHa5U05MgQsBuT1UqCJgkOvXRab6II2oZaGv4R46tUdYkRzFzgW3b0iNOlDqsM58YBr6atwTUnT5SEHxYzoH8hA+VsPFh+EBLA4gDmGmWCvU57GzoKf78VNInsq5WlS3FE9x6qwGE2FgO4pMuMcXxbobaZkcsx71PZmjiEW51Nejn9X5ulC5poyOKQkcpIvoS9OcATXaaefTfSX9qGWiD0juuuJ5E6WYz1C/mijggvAwSchF4oyAejZU2GHjoCOFDnh5BqtIU+erOTDWAwD+esO3GXvhwzTIFjnrYHc3vw2qsNjLEIdgZw4K+Qz4QLgalaRH71F+aBPEJtGzQoOm4uesgvqdmNCAxDQ/GbcMczEPyhPxx9NBfrR5TDkktIAizP9wEDe4GpxsOsiE13SOdRS4mvBuqkUeDSQoZdP2BjupovtxyEXxGpDz/HNdmzVopltXsGUNF9RDOvlhdlhGgo0daP06COWYx8Y4OBOqsN7rEc+oD9aM4NT7ekhf4uFReOoDotBFEjsXnR+Emi1lTycxxwFn4VM8aSNftAF3xgg2L7Sp2WVVdF5qz9zDLk4pFRCeinQi0x9gd3eSBd3CjU77BqysWYOeXJNB7ZHQNjU3ozzjQiodvMWu9lu2KycKImzFlHVHxjZ0O1r8oINLRlX8AHVYvgF5FncyPgH+gWOigXk4UQuplGermaunlNVJMlc3C3z9FNZsbfCmUJ1eJK5Cv5GeTrrvsj7Kxj/LuQybYt/jurwIMNTsYYv9DglBRYXkm9QfI45XDk029Prqu6hm6WjX7Sgx9u5pw1f/s37yrSRsVSQt6hpGX27mfXF1Cn/rqUgr9vtvZAH2WQq+PYQ9qkeBwPJw6pmZe7wkO8EN5g8MR1y7B6qw5fKtvc81eIVLVc7s8kL/uzDZoVcrkawVuspoH45HEaBjD6M9PxUUmBxlZE8USQWrWeZ6LreRVrCt/g9tGyviR5JtbizE5nxiSG/hBSne9W0WkXFoQwIH2j6Bd4NeYjv+Bt5WNboHQWqViDr6E4GNAibjzyAOVoGJeFYJQ9osPzVkJeVfBpyDeu5NVw1u/KHkCt0Lf4qytPkyIQvqA6jmGNG1JWQLXk0lJjONNE1f2EOMkWHkD/bx+ZDDnDbFsLGdmbZeXqqfiEfj4+4duQ1GDqyHxPKrBg/kEtu5KElOu5l2C86nb08Xrvawe6+DOi9UcDDv1OBXjfgJFNWaheGUIF+qeSI24XyX6ggb2SOhuE89ML3MObrkKuUcFQsJA/fjXnUjkZ0Om/GhJ6it5RQhhrNAz0qlOg5Wr0GtGGvmI8lXgh6qtlC2NaGuRUzyIe0CDHMDOmhck3L5Fde2ywLNDp21OgW7mEVuIK8gOrgaRlNHmRR9IGt4ZlOSzoLgu1FMpBHsFyMHDuCAlB/JZNChobej4qqPE8WQ5RYnECBwnuKTcqdNZAz+lVvDw+GnrQy0k37lErV1UCyl5JOWwl2l9CbHtsDEKTRwiTDhYiDKhrYKOWEkhbR6r4sNqm5f1DMCc1b7mI5sDeiIyxOgkk3QgudksBRvkAWaEYlyznWgjWcF/q4uhnjmtVDQqvEFAoMZjEV7Avpq73/WsCIK215KZ8kcHF7WNTLaNZ6holuPJg5KDF76+m8NZYJh10Qum9KgqyXYRZxhFOW+54KNLvC4Uo+jMNFk5/JD1GvdnAx+bCr1q4D1q6JbmYtrmI8FZrrgMX5VAhoaseYFbt8QUEh9nMACiaHDGOuYG3XyYB0mYNeBUlYv3b9BqyDJQTRXSATLiz5Ld1bjTaOmWaimw8IyyVHv9B5W5zQoxfIS8B5htmdp551hj391JNPO4Bx9VuiTr8yto9vPXqAOeostpALLdi74MuQEcpM/JPyNKpp61ZAyxadoouDk7hjsNukFIDAp5Gsf/KUA497dGWk/ywXXEOskTs4mmLeX61mFOXld61b7Qi7A3b6kurwkgkeXjvtrNNxGk7FoMqSwKMJcD3oGxYCvSXbDgm15OxDgSx0V9Jlm8TWtiFcVM4MIw+j3WQtjN4ilRe9XzOhJLToSOZEtVaI3QNUs11GwMVI8mRBqhBsTz9AvrrYyBdkHT5jQsNpoS2fmLBSejhWCUezb6MWFk8Fn+ZHfZoqPqc6GTuxWTwU8161G2eNl8sCXVFs5NmhXdGdCl2/gFR357RloiTisAcMxDfQP48ovcLBvvp+/s7bCTYWLsF230aSNhtlBaPVv0Znqngq+J8pabmGgBAuGi6kAs2sElzB+1QXLcRi/S7JQJk5eJLy9F5ob5Ry/AjyZb4HE7q+IM9sYTVJUgPBmr4W7Zsv5EHAh61DW5VMoQINi+BO7isKoOwLsrHZSNe24jH3LZqvjZ9+NMwmGcbMtxawiJ2cSyT36jdCr3UDYpqBhcD/czclHf/IY0P8N7scnLd1e36dAeNrN3pnGzDHLwSQiEGTlDT73av1ohs6FkfUyQLdyRwF42mLvC12IS94y3mFrb5itWA7rfTy/klFRoaF6Av7M8xRc0J+i/eRAU1+9/6s7a8mCuORH2ygKG37fBCLmape2O7Hu38E6/BrYSsuKobDTvO20yPFTliMpdrCD5Ucar7z8tYGEuGmgrcxyrKy0aDcPwsKoLJn967VOaUhuS67obNTHMYOoRE5va2tu3SqMZgrne/arWs32z1K1vZqq67LjjXVXaviflT36mY7KW1q06O6e0vGixpl1y7dmqv8aRDeMO6aU1Vp69279+ykc7ZBdZeuu5jUWseuXWyl1hYROrnfmRddfGRouv72TLvda7o2Lva+Vdcu6qiKzl1tj0bFlnI07Nm1BmVau22Ntd16AN1tTdcuUXMomYyiQiLdfnSo/wGJ/2f5wVnGk+LLm7D/Gd6XauM48hJo/rjsqABgYIiRVdr7p9zEAU3SW8SVJuhdMPcnsl9rI9KJAISxOeZP0Yvk3nOt9wlDnlEJZCHSemni0QVzwVD9U1iOod4qzxkVJXBqVK7HyrMGIuGfHmk9VsCep4JOA5wRba3XiuAvk6dROisq16tF+nRJ/VcBEduo1PjW+m+RvUYFzU8q148l+uHHuI4s1vrwRvtWKDKIxhPw+jLgsG+TJ+nKWLkeLc7r5F9Sv1ZAMP7BHfWpfwQAVlA4INQAAACQFACdASr0AZIAPhkMhUIhBAUABABhLS3cLuwj24D8AAACewD32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJx/AAD+/+D/L//+4Yf3DD+4Yf/cMP//9lY+lY+lY/coAAAAAAAAAAAAAA==" alt="Al-Yasir International" width="500" height="146" style="width:150px;height:auto;box-sizing:content-box"></footer>
 </main>
 <script>
-const $=id=>document.getElementById(id),R=Math.PI/180,fix=a=>((a%360)+360)%360;
 const cities={"London":[51.507,-0.128],"Aberdeen":[57.15,-2.094],"Bangor":[53.228,-4.129],"Bath":[51.381,-2.359],"Bedford":[52.136,-0.467],"Belfast":[54.597,-5.93],"Birmingham":[52.486,-1.89],"Blackburn":[53.748,-2.482],"Blackpool":[53.817,-3.036],"Bolton":[53.578,-2.429],"Bournemouth":[50.72,-1.88],"Bradford":[53.796,-1.759],"Brighton":[50.822,-0.137],"Bristol":[51.455,-2.588],"Burnley":[53.789,-2.248],"Cambridge":[52.205,0.122],"Canterbury":[51.28,1.08],"Cardiff":[51.482,-3.179],"Carlisle":[54.893,-2.933],"Chelmsford":[51.736,0.469],"Cheltenham":[51.899,-2.078],"Chester":[53.193,-2.893],"Colchester":[51.889,0.904],"Coventry":[52.407,-1.512],"Crawley":[51.109,-0.187],"Derby":[52.922,-1.476],"Derry":[54.997,-7.309],"Dewsbury":[53.69,-1.63],"Doncaster":[53.523,-1.133],"Dundee":[56.462,-2.971],"Edinburgh":[55.953,-3.188],"Exeter":[50.718,-3.534],"Glasgow":[55.864,-4.252],"Gloucester":[51.864,-2.238],"High Wycombe":[51.629,-0.749],"Huddersfield":[53.646,-1.785],"Hull":[53.746,-0.337],"Inverness":[57.478,-4.225],"Ipswich":[52.059,1.156],"Lancaster":[54.047,-2.801],"Leeds":[53.801,-1.549],"Leicester":[52.637,-1.135],"Lincoln":[53.231,-0.541],"Liverpool":[53.408,-2.992],"Luton":[51.879,-0.417],"Manchester":[53.481,-2.242],"Middlesbrough":[54.574,-1.235],"Milton Keynes":[52.041,-0.759],"Newcastle upon Tyne":[54.978,-1.618],"Newport":[51.584,-2.998],"Northampton":[52.24,-0.903],"Norwich":[52.63,1.297],"Nottingham":[52.954,-1.158],"Oldham":[53.541,-2.117],"Oxford":[51.752,-1.258],"Peterborough":[52.573,-0.241],"Plymouth":[50.376,-4.143],"Portsmouth":[50.82,-1.088],"Preston":[53.763,-2.703],"Reading":[51.455,-0.978],"Rochdale":[53.615,-2.155],"Sheffield":[53.381,-1.47],"Slough":[51.511,-0.595],"Southampton":[50.91,-1.404],"Southend-on-Sea":[51.546,0.708],"Stirling":[56.117,-3.937],"Stoke-on-Trent":[53.003,-2.18],"Sunderland":[54.906,-1.381],"Swansea":[51.621,-3.944],"Swindon":[51.556,-1.78],"Walsall":[52.586,-1.982],"Wigan":[53.545,-2.632],"Wolverhampton":[52.587,-2.129],"Worcester":[52.192,-2.22],"Wrexham":[53.046,-2.993],"York":[53.96,-1.087]};
-let qibla=0,head=null,aligned=false,on=false,timer;
-function place(lat,lng,name){
- const p=lat*R,k=21.4225*R,d=(39.8262-lng)*R;
- qibla=fix(Math.atan2(Math.sin(d),Math.cos(p)*Math.tan(k)-Math.sin(p)*Math.cos(d))/R);
- $("info").textContent=name+": Qibla is "+Math.round(qibla)+"° from north";
- $("needle").setAttribute("transform",`rotate(${qibla} 100 100)`);
+const names=[["Fajr","الفجر"],["Sunrise","الشروق"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
+const $=id=>document.getElementById(id),R=Math.PI/180,fix=(a,n)=>((a%n)+n)%n;
+function calc(day,[lat,lng],[fa,ia],rule,f){
+ const base=Date.parse(day+"T00:00Z"),D=base/864e5+2440588-2451545-lng/360;
+ const g=(357.529+.98560028*D)*R,q=280.459+.98564736*D,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*D)*R;
+ const ra=fix(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15,24),dec=Math.asin(Math.sin(e)*Math.sin(L));
+ const eq=fix(q/15-ra+12,24)-12,noon=12-lng/15-eq;
+ const ha=a=>Math.acos((Math.sin(a*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec)))/R/15;
+ const rise=noon-ha(-.833),set=noon+ha(-.833),night=24-(set-rise);
+ const limit=a=>night*(rule=="angle"?a/60:rule=="seventh"?1/7:.5);
+ let fajr=noon-ha(-fa),isha=noon+ha(-ia);
+ if(!(rise-fajr<=limit(fa)))fajr=rise-limit(fa);
+ if(!(isha-set<=limit(ia)))isha=set+limit(ia);
+ const asr=noon+ha(Math.atan(1/(f+Math.tan(Math.abs(lat*R-dec))))/R);
+ return [fajr,rise,noon+1/60,asr,set,isha].map(h=>new Date(Math.round((base+h*36e5)/6e4)*6e4));
 }
+const uk=(d,o)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",...o}).format(d);
+const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London"}).format(new Date());
+const times=day=>calc(day,cities[$("city").value],$("method").value.split(",").map(Number),$("rule").value,+$("asr").value);
+let followToday=true;
+function draw(){
+ if(followToday)$("date").value=today();
+ const day=$("date").value||today(),now=new Date(),t=times(day);
+ let list=times(today()).map((d,i)=>[d,i]);
+ const tmr=new Date(Date.parse(today()+"T12:00Z")+864e5).toISOString().slice(0,10);
+ list.push([times(tmr)[0],0]);
+ const n=list.find(([d,i])=>i!=1&&d>now)||list[list.length-1];
+ const [fj,sr,dh,as,mg,is]=list.slice(0,6).map(x=>+x[0]),ms=+now,up=ms>=sr&&ms<mg;
+ const f=up?(ms-sr)/(mg-sr):((ms-mg+864e5)%864e5)/(864e5-(mg-sr)),a=Math.PI*Math.min(1,f);
+ $("sun").style.display=up?"":"none";
+ $("sun").setAttribute("transform",`translate(${up?150-130*Math.cos(a):150+130*Math.cos(a)} ${up?95-80*Math.sin(a):95+10*Math.sin(a)})`);
+ 
+ $("stars").style.opacity=ms<fj||ms>=is?1:0;
+ $("phase").textContent="Sun now: "+(ms<fj?"night":ms<sr?"dawn":ms<sr+9e5?"rising":ms<dh-6e5?"morning":ms<dh?"at its highest":ms<as?"afternoon":ms<mg-9e5?"late afternoon":ms<mg?"setting":ms<is?"dusk":"night");
+ const s=Math.max(0,Math.floor((n[0]-now)/1000)),p=x=>String(x).padStart(2,"0");
+ $("label").textContent="Next salah";$("name").textContent=names[n[1]][0]+" at "+uk(n[0],{hour:"2-digit",minute:"2-digit"});
+ $("count").textContent=Math.floor(s/3600)+":"+p(Math.floor(s/60)%60)+":"+p(s%60);
+ $("where").textContent=$("city").value+", "+uk(new Date(day+"T12:00Z"),{weekday:"long",day:"numeric",month:"long"})+" · "+new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura-nu-latn",{timeZone:"UTC",day:"numeric",month:"long"}).format(Date.parse(day+"T12:00Z")-$("adj").value*864e5);
+ const hm=d=>uk(d,{hour:"2-digit",minute:"2-digit"});
+ const no=(a,b,why)=>`<li style="display:block;color:light-dark(#b00020,#ff8a8a);font-weight:400">Do not pray: ${hm(a)} to ${hm(b)}<br><span style="font-weight:400">${why}</span></li>`,m=(d,x)=>new Date(+d+x*6e4);
+ const rows=t.map((d,i)=>`<li class="${+d==+n[0]?"next":""}"><span>${names[i][0]}</span><span lang="ar">${names[i][1]}</span><b>${hm(d)}</b></li>`);
+ rows[1]+=no(t[1],m(t[1],15),"While the sun is rising");
+ rows[2]=no(m(t[2],-10),t[2],"Sun at its highest point")+rows[2];
+ rows[4]=no(m(t[4],-15),t[4],"While the sun is setting (except that day’s Asr if not yet prayed)")+rows[4];
+ $("list").innerHTML=rows.join("");
+}
+Object.keys(cities).forEach(c=>$("city").add(new Option(c)));
+const ids=["city","method","rule","asr"];
+try{const s=JSON.parse(localStorage.getItem("salah"))||{};ids.forEach(i=>{if(s[i])$(i).value=s[i]})}catch(e){}
+ids.forEach(i=>$(i).onchange=()=>{try{localStorage.setItem("salah",JSON.stringify(Object.fromEntries(ids.map(k=>[k,$(k).value]))))}catch(e){}draw()});
+$("date").onchange=()=>{followToday=!$("date").value||$("date").value==today();draw()};
+draw();setInterval(draw,1000);
+let total=0;
+try{total=+localStorage.getItem("tasbih")||0}catch(e){}
+function show(){
+ const g=33,c=total?(total-1)%g+1:0;
+ $("tap").textContent=c;
+ $("lap").textContent="Laps: "+Math.floor(total/g);
+ $("rounds").textContent="33 per lap. Total: "+total;
+ try{localStorage.setItem("tasbih",total)}catch(e){}
+}
+$("tap").onclick=()=>{total++;show();if(navigator.vibrate)navigator.vibrate(total%33?20:[100,60,100])};
+$("undo").onclick=()=>{total=Math.max(0,total-1);show()};
+$("reset").onclick=()=>{total=0;show()};
+const D=864e5,hf=new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura-nu-latn",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"});
+let cur=Date.parse(today()+"T12:00Z"),first,last;
+try{$("adj").value=localStorage.getItem("adj")||"0"}catch(e){}
+function moon(ms){
+ const T=(ms/864e5+2440587.5-2451545)/36525,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,P=134.9633964+477198.8675055*T,sin=x=>Math.sin(x*R);
+ const E=fix(D+6.289*sin(P)-2.1*sin(M)+1.274*sin(2*D-P)+.658*sin(2*D)+.214*sin(2*P)+.11*sin(D),360),w=E<180;
+ const name=["New moon","Waxing crescent","First quarter","Waxing gibbous","Full moon","Waning gibbous","Last quarter","Waning crescent"][Math.round(E/45)%8];
+ return `<svg viewBox="0 0 120 120" width="22" height="22" role="img" aria-label="${name}"><circle cx="60" cy="60" r="54" fill="#46536b"/><path fill="#f3e3b5" d="M60 6A54 54 0 0 ${w?1:0} 60 114A${54*Math.abs(Math.cos(E*R))} 54 0 0 ${w?(E<90?0:1):(E>270?1:0)} 60 6Z"/></svg>`;
+}
+function cal(){
+ const a=+$("adj").value,h=t=>Object.fromEntries(hf.formatToParts(t-a*D).map(p=>[p.type,p.value]));
+ first=cur;while(+h(first).day!=1)first-=D;
+ last=first;while(+h(last+D).day!=1)last+=D;
+ const m=h(first);$("hm").textContent=m.month+" "+m.year+" AH";
+ let out=["Mo","Tu","We","Th","Fr","Sa","Su"].map(x=>`<b>${x}</b>`).join("")+"<span></span>".repeat((new Date(first).getUTCDay()+6)%7);
+ const now=Date.parse(today()+"T12:00Z");
+ const nf=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:"UTC",month:"numeric",day:"numeric"}),eid=t=>{const md=nf.format(t-a*D);return md=="10/1"?"Eid al-Fitr":md=="12/9"?"Hajj (Day of Arafah)":md=="12/10"?"Eid al-Adha":""};
+ for(let t=first;t<=last;t+=D)out+=`<div style="padding:4px 0;border-radius:8px;${t==now?"background:var(--hi);outline:2px solid":""}"><b>${h(t).day}</b><br>${moon(t)}<br>${eid(t)?`<b title="${eid(t)}" style="display:block;background:#d4af37;color:#132238;border-radius:6px">${eid(t)[0]=="H"?"Hajj":"Eid"}</b>`:""}<span style="font-size:.7rem">${new Date(t).toLocaleDateString("en-GB",{timeZone:"UTC",day:"numeric",month:"short"})}</span></div>`;
+ $("grid").innerHTML=out;
+ const next={};
+ for(let t=now;t<now+400*D;t+=D){const k=eid(t);if(k&&!next[k])next[k]=t}
+ $("eids").innerHTML=Object.entries(next).map(([k,t])=>`<b>${k}:</b> ${new Date(t).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"})}`).join("<br>");
+ const mn=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:"UTC",month:"numeric"}).format(first-a*D);
+ $("months").innerHTML="Muharram|محرم,Safar|صفر,Rabi al-Awwal|ربيع الأول,Rabi al-Thani|ربيع الآخر,Jumada al-Ula|جمادى الأولى,Jumada al-Thani|جمادى الآخرة,Rajab|رجب,Sha’ban|شعبان,Ramadan|رمضان,Shawwal|شوال,Dhul Qa’dah|ذو القعدة,Dhul Hijjah|ذو الحجة".split(",").map((x,i)=>{const [en,ar]=x.split("|");return `<li style="margin:4px 0"><button data-m="${i+1}" aria-current="${i+1==mn}" style="display:flex;justify-content:space-between;${i+1==mn?"background:var(--hi);font-weight:800":""}">${en.replace(" al-","<br>al-")} <span lang="ar" dir="rtl" style="font-family:Amiri,serif">${ar}</span></button></li>`}).join("");
+ $("months").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset.m-mn;for(let i=0;i<Math.abs(d);i++){cur=d>0?last+D:first-D;cal()}$("hm").scrollIntoView({behavior:"smooth"})};
+}
+$("prev").onclick=()=>{cur=first-D;cal()};
+$("nxt").onclick=()=>{cur=last+D;cal()};
+$("adj").onchange=()=>{try{localStorage.setItem("adj",$("adj").value)}catch(e){}cur=Date.parse(today()+"T12:00Z");cal()};
+cal();
+const duas={"Forgiveness":[
+["رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ","Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.","Quran 7:23"],
+["رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ","My Lord, forgive and have mercy, for You are the best of those who show mercy.","Quran 23:118"],
+["لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ","There is no god but You. Glory be to You. I have truly been among the wrongdoers.","Quran 21:87"],
+["اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ دِقَّهُ وَجِلَّهُ وَأَوَّلَهُ وَآخِرَهُ وَعَلاَنِيَتَهُ وَسِرَّهُ","O Allah, forgive all my sins: small and great, first and last, open and hidden.","Sahih Muslim 483"],
+["اللَّهُمَّ أَنْتَ رَبِّي لاَ إِلَهَ إِلاَّ أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ","O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, keeping my covenant and promise to You as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favour to me and I acknowledge my sin, so forgive me, for none forgives sins but You.","Sayyid al-Istighfar, Sahih al-Bukhari 6306"],
+["اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي","O Allah, You are pardoning and love to pardon, so pardon me.","Jami at-Tirmidhi 3513"]],
+"Protection":[
+["قُلْ يَا أَيُّهَا الْكَافِرُونَ ۝ لَا أَعْبُدُ مَا تَعْبُدُونَ ۝ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ ۝ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ لَكُمْ دِينُكُمْ وَلِيَ دِينِ","Say: O disbelievers, I do not worship what you worship, nor do you worship what I worship. I will not worship what you have worshipped, nor will you worship what I worship. You have your religion and I have mine.","1st Qul · Al-Kafirun, Quran 109"],
+["قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ","Say: He is Allah, the One, Allah on whom all depend. He does not beget, nor was He begotten, and there is none like Him.","2nd Qul · Al-Ikhlas, Quran 112"],
+["قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ","Say: I seek refuge in the Lord of daybreak from the evil of what He created, from the evil of darkness when it settles, from the evil of those who blow on knots, and from the evil of an envier when he envies.","3rd Qul · Al-Falaq, Quran 113"],
+["قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ","Say: I seek refuge in the Lord of people, the King of people, the God of people, from the evil of the sneaking whisperer who whispers into people’s hearts, from among jinn and people.","4th Qul · An-Nas, Quran 114"],
+["بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ","In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.","Three times, morning and evening · Sunan Abi Dawud 5088"],
+["أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ","I seek refuge in the perfect words of Allah from the evil of what He has created.","When stopping somewhere · Sahih Muslim 2708"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ وَتَحَوُّلِ عَافِيَتِكَ وَفُجَاءَةِ نِقْمَتِكَ وَجَمِيعِ سَخَطِكَ","O Allah, I seek refuge in You from losing Your blessings, from the change of the well-being You give, from Your sudden punishment and from all Your displeasure.","Sahih Muslim 2739"],
+["حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","Allah is enough for us, and He is the best protector.","Quran 3:173"]],
+"Everyday":[
+["رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.","Quran 2:201"],
+["رَبِّ زِدْنِي عِلْمًا","My Lord, increase me in knowledge.","Quran 20:114"],
+["رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا","My Lord, have mercy on my parents, as they raised me when I was small.","Quran 17:24"],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى","O Allah, I ask You for guidance, mindfulness of You, chastity and self-sufficiency.","Sahih Muslim 2721"],
+["الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ","All praise is for Allah, who gave us life after causing us to die, and to Him is the return.","On waking · Sahih al-Bukhari 6312"],
+["بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا","In Your name, O Allah, I die and I live.","Before sleeping · Sahih al-Bukhari 6324"],
+["بِسْمِ اللَّهِ","In the name of Allah.","Before eating · Jami at-Tirmidhi 1858"],
+["الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ","All praise is for Allah, who fed me this and provided it without any strength or power of my own.","After eating · Jami at-Tirmidhi 3458"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ","O Allah, I seek refuge in You from male and female evil beings.","Entering the toilet · Sahih al-Bukhari 142"],
+["غُفْرَانَكَ","I ask for Your forgiveness.","Leaving the toilet · Sunan Abi Dawud 30"],
+["بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ","In the name of Allah, I rely on Allah; there is no power or strength except through Allah.","Leaving home · Sunan Abi Dawud 5095"],
+["اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ","O Allah, open for me the doors of Your mercy.","Entering the mosque · Sahih Muslim 713"],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ","O Allah, I ask You from Your bounty.","Leaving the mosque · Sahih Muslim 713"],
+["سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ","Glory be to the One who placed this at our service, for we could not have done it ourselves. And to our Lord we will surely return.","When travelling · Quran 43:13–14"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ","O Allah, I seek refuge in You from worry and grief.","In times of worry · Sahih al-Bukhari 6369"]]};
+$("dua").innerHTML=Object.entries(duas).map(([h,l])=>`<h2>${h}</h2>`+l.map(([a,e,r])=>`<article style="border-top:1px solid var(--line);padding:12px 0"><p lang="ar" dir="rtl" style="font:1.5rem/2.1 Amiri,serif">${a}</p><p>${e}</p><small>${r}</small></article>`).join("")).join("");
+const allah=`الرحمن|Ar-Rahman|The Most Merciful
+الرحيم|Ar-Rahim|The Giver of Mercy
+الملك|Al-Malik|The King
+القدوس|Al-Quddus|The Most Holy
+السلام|As-Salam|The Source of Peace
+المؤمن|Al-Mu’min|The Granter of Security
+المهيمن|Al-Muhaymin|The Guardian
+العزيز|Al-Aziz|The Almighty
+الجبار|Al-Jabbar|The Compeller
+المتكبر|Al-Mutakabbir|The Supreme in Greatness
+الخالق|Al-Khaliq|The Creator
+البارئ|Al-Bari’|The Originator
+المصور|Al-Musawwir|The Fashioner
+الغفار|Al-Ghaffar|The Ever-Forgiving
+القهار|Al-Qahhar|The Subduer
+الوهاب|Al-Wahhab|The Bestower
+الرزاق|Ar-Razzaq|The Provider
+الفتاح|Al-Fattah|The Opener
+العليم|Al-Alim|The All-Knowing
+القابض|Al-Qabid|The Withholder
+الباسط|Al-Basit|The Expander
+الخافض|Al-Khafid|The One Who Lowers
+الرافع|Ar-Rafi|The Exalter
+المعز|Al-Mu’izz|The Giver of Honour
+المذل|Al-Mudhill|The One Who Humbles
+السميع|As-Sami|The All-Hearing
+البصير|Al-Basir|The All-Seeing
+الحكم|Al-Hakam|The Judge
+العدل|Al-Adl|The Utterly Just
+اللطيف|Al-Latif|The Subtle and Kind
+الخبير|Al-Khabir|The All-Aware
+الحليم|Al-Halim|The Forbearing
+العظيم|Al-Azim|The Magnificent
+الغفور|Al-Ghafur|The All-Forgiving
+الشكور|Ash-Shakur|The Appreciative
+العلي|Al-Ali|The Most High
+الكبير|Al-Kabir|The Most Great
+الحفيظ|Al-Hafiz|The Preserver
+المقيت|Al-Muqit|The Sustainer
+الحسيب|Al-Hasib|The Reckoner
+الجليل|Al-Jalil|The Majestic
+الكريم|Al-Karim|The Most Generous
+الرقيب|Ar-Raqib|The Watchful
+المجيب|Al-Mujib|The Responder to Prayer
+الواسع|Al-Wasi|The All-Encompassing
+الحكيم|Al-Hakim|The All-Wise
+الودود|Al-Wadud|The Most Loving
+المجيد|Al-Majid|The All-Glorious
+الباعث|Al-Ba’ith|The Resurrector
+الشهيد|Ash-Shahid|The Witness
+الحق|Al-Haqq|The Truth
+الوكيل|Al-Wakil|The Trustee
+القوي|Al-Qawiyy|The All-Strong
+المتين|Al-Matin|The Firm
+الولي|Al-Waliyy|The Protecting Friend
+الحميد|Al-Hamid|The Praiseworthy
+المحصي|Al-Muhsi|The One Who Counts All
+المبدئ|Al-Mubdi’|The Beginner of Creation
+المعيد|Al-Mu’id|The Restorer
+المحيي|Al-Muhyi|The Giver of Life
+المميت|Al-Mumit|The Bringer of Death
+الحي|Al-Hayy|The Ever-Living
+القيوم|Al-Qayyum|The Self-Subsisting
+الواجد|Al-Wajid|The Finder
+الماجد|Al-Maajid|The Noble
+الواحد|Al-Wahid|The One
+الأحد|Al-Ahad|The Unique
+الصمد|As-Samad|The One on Whom All Depend
+القادر|Al-Qadir|The All-Able
+المقتدر|Al-Muqtadir|The All-Powerful
+المقدم|Al-Muqaddim|The One Who Brings Forward
+المؤخر|Al-Mu’akhkhir|The One Who Delays
+الأول|Al-Awwal|The First
+الآخر|Al-Akhir|The Last
+الظاهر|Az-Zahir|The Manifest
+الباطن|Al-Batin|The Hidden
+الوالي|Al-Wali|The Governor
+المتعالي|Al-Muta’ali|The Most Exalted
+البر|Al-Barr|The Source of Goodness
+التواب|At-Tawwab|The Accepter of Repentance
+المنتقم|Al-Muntaqim|The Avenger
+العفو|Al-Afuww|The Pardoner
+الرؤوف|Ar-Ra’uf|The Most Kind
+مالك الملك|Malik al-Mulk|Owner of All Sovereignty
+ذو الجلال والإكرام|Dhul-Jalali wal-Ikram|Lord of Majesty and Honour
+المقسط|Al-Muqsit|The Equitable
+الجامع|Al-Jami|The Gatherer
+الغني|Al-Ghaniyy|The Self-Sufficient
+المغني|Al-Mughni|The Enricher
+المانع|Al-Mani|The Preventer
+الضار|Ad-Darr|The One Who Allows Harm
+النافع|An-Nafi|The Giver of Benefit
+النور|An-Nur|The Light
+الهادي|Al-Hadi|The Guide
+البديع|Al-Badi|The Incomparable Originator
+الباقي|Al-Baqi|The Everlasting
+الوارث|Al-Warith|The Inheritor
+الرشيد|Ar-Rashid|The Guide to the Right Path
+الصبور|As-Sabur|The Most Patient`;
+$("names").innerHTML="<h2>99 Names of Allah</h2><ol style=\"padding:0;list-style:none\">"+allah.split("\n").map((x,i)=>{const [a,t,m]=x.split("|");return `<li style="grid-template-columns:1fr auto"><span><b style="display:block;text-align:left">${i+1}. ${t}</b>${m}</span><span lang="ar" dir="rtl" style="font-size:1.6rem">${a}</span></li>`}).join("")+"</ol>";
+const gbp=x=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(x),val=el=>Math.max(0,+el.value||0);
+function zak(){
+ const net=[...document.querySelectorAll(".z")].reduce((a,el)=>a+val(el),0)-val($("debt")),n=val($("price"))*$("nisab").value;
+ $("ztot").textContent=n?gbp(net>=n?net*.025:0):"–";
+ $("zout").textContent=!n?"Enter the metal price to check the nisab.":net>=n?"Due on these figures (nisab "+gbp(n)+")":"Below the nisab of "+gbp(n)+", so no zakat is due on these figures.";
+}
+$("zreset").onclick=()=>{document.querySelectorAll(".z,#debt,#price").forEach(el=>el.value="");$("nisab").selectedIndex=0;zak()};
+$("zakat").addEventListener("input",zak);zak();
+let qb=0,head=null,listening=false,aligned=false,failT;
+function qibla(){
+ const [lat,lng]=cities[$("city").value],p=lat*R,k=21.4225*R,d=(39.8262-lng)*R;
+ qb=fix(Math.atan2(Math.sin(d),Math.cos(p)*Math.tan(k)-Math.sin(p)*Math.cos(d))/R,360);
+ $("qtext").textContent=$("city").value+": "+Math.round(qb)+"° from north";
+ $("needle").setAttribute("transform",`rotate(${qb} 100 100)`);
+}
+qibla();$("city").addEventListener("change",qibla);
 function turn(e){
  let h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;
  if(h==null)return;
- clearTimeout(timer);
- h=fix(h+((screen.orientation&&screen.orientation.angle)||0));
- head=head==null?h:fix(head+(fix(h-head+180)-180)*.25);
+ clearTimeout(failT);
+ h=fix(h+((screen.orientation&&screen.orientation.angle)||0),360);
+ head=head==null?h:head+(fix(h-head+180,360)-180)*.25;
  $("dial").setAttribute("transform",`rotate(${-head} 100 100)`);
- const off=fix(qibla-head+180)-180,ok=Math.abs(off)<4;
- $("msg").textContent="Heading "+Math.round(head)%360+"°. "+(ok?"✓ You are facing the Qibla":"Turn "+Math.round(Math.abs(off))+"° "+(off>0?"right":"left"));
+ const off=fix(qb-head+180,360)-180,ok=Math.abs(off)<4;
+ $("qmsg").textContent=ok?"✓ You are facing the Qibla":"Turn "+Math.round(Math.abs(off))+"° to your "+(off>0?"right":"left");
  $("face").setAttribute("fill",ok?"#2fa866":"var(--hi)");
  if(ok&&!aligned&&navigator.vibrate)navigator.vibrate(150);
  aligned=ok;
 }
-$("start").onclick=async()=>{
+async function startCompass(){
+ const msg=t=>$("qmsg").textContent=t;
  try{
+  if(!window.DeviceOrientationEvent)throw 0;
   if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!="granted")throw 0;
-  if(!on){on=true;addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn)}
-  if(head==null){$("msg").textContent="Starting compass…";clearTimeout(timer);timer=setTimeout(()=>$("msg").textContent="No compass signal. Your phone or browser may not have a compass sensor.",3000)}
- }catch(e){$("msg").textContent="Compass access was not allowed or is not available."}
-};
-function nearest(lat,lng){
- const dist=([a,b])=>{const x=(b-lng)*Math.cos((a+lat)/2*R),y=a-lat;return Math.hypot(x,y)*111.2};
- return Object.keys(cities).map(n=>[n,dist(cities[n])]).sort((p,q)=>p[1]-q[1])[0];
+  if(!listening){listening=true;addEventListener("deviceorientationabsolute",turn);addEventListener("deviceorientation",turn)}
+  if(head==null){msg("Starting compass…");clearTimeout(failT);
+   failT=setTimeout(()=>msg("No compass signal here. Open the self-hosted app in your phone’s browser, or use your phone’s compass app and the bearing above."),3000)}
+ }catch(e){msg("Compass not available or access not allowed. Use your phone’s compass app and the bearing above.")}
 }
-$("gps").onclick=()=>{
- const fail=t=>{$("city").onchange();$("where").textContent=t};
- if(!window.isSecureContext||!navigator.geolocation)return fail("Location needs the https web address opened in Chrome or Safari.");
- $("where").textContent="Finding your location…";
- navigator.geolocation.getCurrentPosition(p=>{
-  const {latitude:lat,longitude:lng}=p.coords,[name,km]=nearest(lat,lng);
-  $("city").value=name;
-  try{localStorage.setItem("city",name)}catch(e){}
-  place(lat,lng,"Your location");
-  $("where").textContent="Nearest city: "+name+" (about "+Math.round(km)+" km)";
- },e=>fail(e.code==1?"Location is blocked. Allow it for this site in your browser settings, then tap again.":"Could not find your location. Turn on location and try again."),{timeout:20000,maximumAge:600000});
+document.querySelector("main").style.position="relative";
+let cfg={on:false,p:[0,2,3,4,5],before:0,sound:true},sent=0,actx;
+try{Object.assign(cfg,JSON.parse(localStorage.getItem("notes"))||{})}catch(e){}
+const nsay=t=>$("nmsg").textContent=t,allowed=()=>"Notification" in window&&Notification.permission=="granted";
+const keep=()=>{try{localStorage.setItem("notes",JSON.stringify(cfg))}catch(e){}};
+const wake=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}};
+function ping(){if(!actx||!cfg.sound)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;g.gain.value=.2;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.6)}
+async function alertNow(title){
+ ping();
+ try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r)await r.showNotification(title,{icon:"icon-192.png",silent:!cfg.sound});else new Notification(title,{silent:!cfg.sound})}
+ catch(e){nsay("Notifications are not available here. Use the self-hosted app.")}
+}
+async function permit(){
+ if(allowed())return true;
+ try{if(await Notification.requestPermission()=="granted")return true}catch(e){}
+ nsay("Notifications were not allowed or are not available here.");return false;
+}
+$("non").checked=cfg.on&&allowed();$("nbefore").value=cfg.before;$("nsound").checked=cfg.sound;
+cfg.p=[0,2,3,4,5];
+const panel=o=>{$("settings").hidden=!o;document.querySelector("main").classList.toggle("cfg",o);$("gear").setAttribute("aria-expanded",o);scrollTo(0,0)};
+$("gear").onclick=()=>panel($("settings").hidden);
+$("home").onclick=()=>{panel(false);document.querySelector("main").classList.add("home")};
+document.querySelector("main").classList.add("home");
+document.querySelector("nav").addEventListener("click",e=>{if(e.target.closest("button")){document.querySelector("main").classList.remove("home");scrollTo(0,0)}});
+$("non").onchange=async()=>{wake();cfg.on=$("non").checked&&await permit();$("non").checked=cfg.on;keep();if(cfg.on)nsay("On while the app is running.")};
+$("settings").addEventListener("change",()=>{cfg.before=+$("nbefore").value;cfg.sound=$("nsound").checked;keep()});
+$("ntest").onclick=async()=>{wake();if(await permit())alertNow("Test salah notification")};
+addEventListener("pointerdown",()=>{if(cfg.on)wake()});
+setInterval(()=>{
+ if(!cfg.on||!allowed())return;
+ const now=Date.now(),lead=cfg.before*6e4;
+ times(today()).forEach((d,i)=>{const at=+d-lead;if(cfg.p.includes(i)&&now>=at&&now-at<12e4&&sent!=at){sent=at;alertNow((lead?names[i][0]+" in "+cfg.before+" minutes":"Time for "+names[i][0])+" ("+$("city").value+")")}});
+},10000);
+const ph=document.createElement("h2");ph.textContent="Prayer times";ph.style.margin="0";
+$("settings").prepend(ph,...["city","date","method","rule","asr"].map(i=>$(i).closest("label")));
+const DK=[["Alhamdulillah","الحمد لله"],["Subhanallah","سبحان الله"],["Allahu Akbar","الله أكبر"],["Astaghfirullah","أستغفر الله"]];
+let sel=0,counts=[total,0,0,0];
+try{const s=JSON.parse(localStorage.getItem("dhikr"));if(s){counts=s.c;sel=s.s}}catch(e){}
+DK.forEach(([n,a],i)=>{const b=document.createElement("button");b.innerHTML=`${n}<span lang="ar" dir="rtl" style="display:block;font:1.65rem Amiri,serif">${a}</span><span class="dc" style="display:block;font-size:1.5rem"></span>`;b.onclick=()=>{sel=i;total=counts[i];show()};$("dhikr").append(b)});
+const draw33=show;
+show=function(){
+ draw33();counts[sel]=total;
+ [...$("dhikr").children].forEach((b,i)=>{b.setAttribute("aria-pressed",i==sel);b.querySelector(".dc").textContent=counts[i]});
+ $("tap").setAttribute("aria-label","Count one "+DK[sel][0]);
+ try{localStorage.setItem("dhikr",JSON.stringify({c:counts,s:sel}))}catch(e){}
 };
-Object.keys(cities).forEach(c=>$("city").add(new Option(c)));
-try{$("city").value=localStorage.getItem("city")||"London"}catch(e){}
-$("city").onchange=()=>{$("where").textContent="";const c=$("city").value;place(...cities[c],c);try{localStorage.setItem("city",c)}catch(e){}};
-$("city").onchange();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+total=counts[sel];show();
+const drawRing=show;
+show=function(){drawRing();$("tap").style.setProperty("--p",(+$("tap").textContent/33*100)+"%")};
+show();
+let armed;
+$("reset").onclick=()=>{const b=$("reset");clearTimeout(armed);
+ if(b.textContent!="Reset"){b.textContent="Reset";total=0;show();return}
+ b.textContent="Tap again to reset";armed=setTimeout(()=>b.textContent="Reset",3000)};
+function homeNext(){$("hnname").textContent=$("name").textContent;$("hncount").textContent=$("count").textContent;$("hncity").textContent="Next salah · "+$("city").value}
+homeNext();setInterval(homeNext,500);
+$("hnbtn").onclick=()=>$("tab1").click();
+["times","tasbih","hadith","hijri","quran","dua","names","zakat","qibla","support"].forEach((v,n,all)=>$("tab"+(n+1)).onclick=()=>all.forEach((w,m)=>{$(w).hidden=m!=n;$("tab"+(m+1)).setAttribute("aria-pressed",m==n)}));
+$("hadith").innerHTML="<p>A short selection from Sahih Muslim and Sahih al-Bukhari, some as excerpts. The English is a plain rendering of the meaning.</p>"+[
+[55,"الدِّينُ النَّصِيحَةُ","Religion is sincere goodwill."],
+[223,"الطُّهُورُ شَطْرُ الإِيمَانِ","Purity is half of faith."],
+[1631,"إِذَا مَاتَ الإِنْسَانُ انْقَطَعَ عَنْهُ عَمَلُهُ إِلاَّ مِنْ ثَلاَثَةٍ إِلاَّ مِنْ صَدَقَةٍ جَارِيَةٍ أَوْ عِلْمٍ يُنْتَفَعُ بِهِ أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ","When a person dies, their deeds end except three: ongoing charity, knowledge that benefits others, or a righteous child who prays for them."],
+[2564,"إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ","Allah does not look at your appearance or your wealth, but at your hearts and your deeds."],
+[2588,"مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ","Charity does not reduce wealth."],
+[2626,"لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ","Do not think little of any good deed, even meeting your brother with a cheerful face."],
+[2699,"وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ","Whoever takes a path in search of knowledge, Allah makes easy for them a path to Paradise."],
+[45,"لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ","None of you truly believes until you love for your brother what you love for yourself."],
+[47,"مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ","Whoever believes in Allah and the Last Day should speak good or stay silent."],
+[54,"أَفْشُوا السَّلاَمَ بَيْنَكُمْ","Spread the greeting of peace among yourselves."],
+[91,"إِنَّ اللَّهَ جَمِيلٌ يُحِبُّ الْجَمَالَ","Allah is beautiful and loves beauty."],
+[1955,"إِنَّ اللَّهَ كَتَبَ الإِحْسَانَ عَلَى كُلِّ شَيْءٍ","Allah has prescribed excellence in all things."],
+[2609,"لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ","The strong person is not the one who wrestles others down, but the one who controls themselves when angry."],
+[2664,"الْمُؤْمِنُ الْقَوِيُّ خَيْرٌ وَأَحَبُّ إِلَى اللَّهِ مِنَ الْمُؤْمِنِ الضَّعِيفِ وَفِي كُلٍّ خَيْرٌ","The strong believer is better and more beloved to Allah than the weak believer, though there is good in both."],
+[2999,"عَجَبًا لأَمْرِ الْمُؤْمِنِ إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ","How wonderful is the believer’s situation: all of it is good for them."],
+[482,"أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ فَأَكْثِرُوا الدُّعَاءَ","A servant is closest to their Lord while prostrating, so make plenty of supplication."],
+[2553,"الْبِرُّ حُسْنُ الْخُلُقِ","Righteousness is good character."],
+[2586,"مَثَلُ الْمُؤْمِنِينَ فِي تَوَادِّهِمْ وَتَرَاحُمِهِمْ وَتَعَاطُفِهِمْ مَثَلُ الْجَسَدِ","In their love, mercy and compassion, the believers are like one body."],
+[2590,"لاَ يَسْتُرُ عَبْدٌ عَبْدًا فِي الدُّنْيَا إِلاَّ سَتَرَهُ اللَّهُ يَوْمَ الْقِيَامَةِ","Whoever covers another person’s faults in this world, Allah will cover theirs on the Day of Resurrection."],
+[2607,"عَلَيْكُمْ بِالصِّدْقِ فَإِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ","Hold to truthfulness, for truthfulness leads to righteousness."],
+[2695,"لأَنْ أَقُولَ سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ أَحَبُّ إِلَىَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمْسُ","Saying ‘Glory be to Allah, praise be to Allah, there is no god but Allah and Allah is the Greatest’ is dearer to me than all that the sun rises over."]
+].map(([n,a,e])=>`<article style="border-top:1px solid var(--line);padding:12px 0"><p lang="ar" dir="rtl" style="font:1.4rem/2 Amiri,serif">${a}</p><p>${e}</p><a style="color:inherit" href="https://sunnah.com/muslim:${n}" target="_blank" rel="noopener">Sahih Muslim ${n}</a></article>`).join("");
+$("hadith").innerHTML+="<h2>Sahih al-Bukhari</h2>"+[
+[1,"إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ","Actions are judged by intentions."],
+[10,"الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ","A Muslim is one from whose tongue and hand other Muslims are safe."],
+[69,"يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا","Make things easy and do not make them hard; give good news and do not drive people away."],
+[5027,"خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ","The best of you are those who learn the Quran and teach it."],
+[6021,"كُلُّ مَعْرُوفٍ صَدَقَةٌ","Every good deed is charity."],
+[6116,"لاَ تَغْضَبْ","Do not become angry."],
+[6406,"كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","Two phrases are light on the tongue, heavy on the scales and beloved to the Most Merciful: Glory be to Allah the Most Great; glory and praise be to Allah."],
+[6412,"نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ","There are two blessings that many people waste: health and free time."],
+[9,"الْحَيَاءُ شُعْبَةٌ مِنَ الإِيمَانِ","Modesty is a branch of faith."],
+[71,"مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ","When Allah intends good for someone, He gives them understanding of the religion."],
+[645,"صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً","Prayer in congregation is twenty-seven degrees better than prayer alone."],
+[1417,"اتَّقُوا النَّارَ وَلَوْ بِشِقِّ تَمْرَةٍ","Protect yourselves from the Fire, even with half a date given in charity."],
+[2442,"الْمُسْلِمُ أَخُو الْمُسْلِمِ، لاَ يَظْلِمُهُ وَلاَ يُسْلِمُهُ","A Muslim is a Muslim’s brother: they do not wrong them or abandon them."],
+[2989,"الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ","A good word is charity."],
+[6416,"كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ","Be in this world as though you were a stranger or a traveller."],
+[7376,"لاَ يَرْحَمُ اللَّهُ مَنْ لاَ يَرْحَمُ النَّاسَ","Allah does not show mercy to those who do not show mercy to people."]
+].map(([n,a,e])=>`<article style="border-top:1px solid var(--line);padding:12px 0"><p lang="ar" dir="rtl" style="font:1.4rem/2 Amiri,serif">${a}</p><p>${e}</p><a style="color:inherit" href="https://sunnah.com/bukhari:${n}" target="_blank" rel="noopener">Sahih al-Bukhari ${n}</a></article>`).join("");
+show();
 </script>
+
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
 </html>
